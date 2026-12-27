@@ -1,0 +1,65 @@
+name: Check Garmin Personal API connection
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check-garmin:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check Garmin API credentials and access
+        env:
+          GARMIN_PERSONAL_API_KEY: ${{ secrets.GARMIN_PERSONAL_API_KEY }}
+        run: |
+          python - <<'PY'
+          import os
+          import sys
+          import requests
+
+          key = os.environ.get("GARMIN_PERSONAL_API_KEY", "").strip()
+          if not key:
+              print("GARMIN_PERSONAL_API_KEY is missing. Add it under Settings > Secrets and variables > Actions.")
+              sys.exit(1)
+
+          base = "https://personal.connectapi.garmin.com"
+          token_response = requests.post(
+              base + "/personalapitoken-service/personal-api/personal-api-key/token",
+              headers={"Authorization": f"ApiKey {key}"},
+              timeout=30,
+          )
+          if not token_response.ok:
+              print(f"Garmin token request failed: HTTP {token_response.status_code}. Check the secret and key validity.")
+              sys.exit(1)
+
+          token = token_response.text.strip().strip('"')
+          if not token:
+              print("Garmin returned an empty access token.")
+              sys.exit(1)
+
+          activities_response = requests.get(
+              base + "/activitylist-service/activities/search/activities",
+              params={"start": 0, "limit": 1},
+              headers={"Authorization": f"Bearer {token}", "Accept": "*/*"},
+              timeout=30,
+          )
+          if not activities_response.ok:
+              print(f"Garmin activity request failed: HTTP {activities_response.status_code}.")
+              sys.exit(1)
+
+          payload = activities_response.json()
+          if isinstance(payload, list):
+              count = len(payload)
+          elif isinstance(payload, dict):
+              items = payload.get("activities", payload.get("activityList", []))
+              count = len(items) if isinstance(items, list) else 0
+          else:
+              count = 0
+
+          print("Garmin Personal API authentication succeeded.")
+          print("Activity endpoint responded successfully.")
+          print(f"Returned activity summaries in this test page: {count}")
+          print("No activity details or API credentials were saved or printed.")
+          PY
