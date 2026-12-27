@@ -80,6 +80,8 @@ try {
  firebaseModulesReady = true;
 } catch(error) {
  console.error("Firebase kunne ikke lastes:", error);
+ const message=document.getElementById("authMessage");
+ if(message) message.textContent="Firebase-import feilet i hovedappen: "+(error.message||String(error));
 }
 
 const KEY='runcoach_sessions_v1';
@@ -178,7 +180,10 @@ if(firebaseModulesReady){
  }
 } else {
  $("authState").textContent="Frakoblet";
- $("authMessage").textContent="Firebase kunne ikke lastes. Økter kan fortsatt registreres lokalt.";
+ $("authMessage").textContent="Firebase-modulene ble ikke startet i hovedappen. Se feilmeldingen over.";
+ $("registerBtn").onclick=()=>{$("authMessage").textContent="Opprett konto kan ikke starte: Firebase-modulene er ikke klare.";};
+ $("loginBtn").onclick=()=>{$("authMessage").textContent="Logg inn kan ikke starte: Firebase-modulene er ikke klare.";};
+ $("googleLoginBtn").onclick=()=>{$("authMessage").textContent="Google kan ikke starte: Firebase-modulene er ikke klare.";};
 }
 function iso(d){return d.toISOString().slice(0,10)}
 function today(){return iso(new Date())}
