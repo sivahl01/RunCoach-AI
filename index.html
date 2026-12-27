@@ -106,7 +106,10 @@ function showAuthError(err){
   "auth/invalid-email":"E-postadressen ser ugyldig ut.",
   "auth/weak-password":"Passordet må være minst 6 tegn.",
   "auth/invalid-credential":"Feil e-post eller passord.",
-  "auth/too-many-requests":"For mange forsøk. Vent litt før du prøver igjen.",\n  "auth/unauthorized-domain":"Dette domenet må legges til under Authorized domains i Firebase Authentication.",\n  "auth/popup-blocked":"Nettleseren blokkerte Google-vinduet. Tillat popup-vinduer og prøv igjen.",\n  "auth/popup-closed-by-user":"Google-innloggingen ble avbrutt."
+  "auth/too-many-requests":"For mange forsøk. Vent litt før du prøver igjen.",
+  "auth/unauthorized-domain":"Dette domenet må legges til under Authorized domains i Firebase Authentication.",
+  "auth/popup-blocked":"Nettleseren blokkerte Google-vinduet. Tillat popup-vinduer og prøv igjen.",
+  "auth/popup-closed-by-user":"Google-innloggingen ble avbrutt."
  };
  $("authMessage").textContent=messages[err.code]||("Feil: "+(err.message||"Ukjent feil"));
 }
@@ -118,13 +121,18 @@ $("loginBtn").onclick=async()=>{
  try{await signInWithEmailAndPassword(auth,$("authEmail").value.trim(),$("authPassword").value)}
  catch(err){showAuthError(err)}
 };
-$("googleLoginBtn").onclick=async()=>{\n try{const provider=new GoogleAuthProvider();await signInWithPopup(auth,provider)}\n catch(err){showAuthError(err)}\n};\n$("logoutBtn").onclick=()=>signOut(auth).catch(showAuthError);
+$("googleLoginBtn").onclick=async()=>{
+ try{const provider=new GoogleAuthProvider();await signInWithPopup(auth,provider)}
+ catch(err){showAuthError(err)}
+};
+$("logoutBtn").onclick=()=>signOut(auth).catch(showAuthError);
 onAuthStateChanged(auth,async user=>{
  currentUser=user;
  $("authState").textContent=user?"Innlogget":"Ikke logget inn";
  $("logoutBtn").classList.toggle("hidden",!user);
  $("loginBtn").classList.toggle("hidden",!!user);
- $("registerBtn").classList.toggle("hidden",!!user);\n $("googleLoginBtn").classList.toggle("hidden",!!user);
+ $("registerBtn").classList.toggle("hidden",!!user);
+ $("googleLoginBtn").classList.toggle("hidden",!!user);
  $("authEmail").disabled=!!user;
  $("authPassword").disabled=!!user;
  $("authMessage").textContent=user?"Innlogget. Øktene dine synkroniseres privat til Firebase.":"Logg inn for å lagre øktene dine privat i Firebase.";
@@ -150,7 +158,8 @@ function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&l
 $('export').onclick=()=>download('runcoach-data.json',JSON.stringify(sessions,null,2),'application/json');
 function download(name,data,type){const a=document.createElement('a');const u=URL.createObjectURL(new Blob([data],{type}));a.href=u;a.download=name;a.click();URL.revokeObjectURL(u)}
 $('import').onclick=()=>$('file').click();
-$('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const t=await f.text();let rows;if(f.name.endsWith('.json'))rows=JSON.parse(t);else{const lines=t.trim().split(/\r?\n/);const headers=lines.shift().split(',').map(x=>x.trim().toLowerCase());rows=lines.map(line=>{const v=line.split(',');const o={};headers.forEach((h,i)=>o[h]=v[i]?.trim());return o})}if(!Array.isArray(rows))throw Error('JSON må være en liste med økter');let added=0;for(const x of rows){const s={id:Date.now()+Math.random(),type:x.type||x.activity||'Løping',date:x.date||x.start_date||today(),km:Number(x.km??x.distance_km)||0,mins:Number(x.mins??x.duration_min??x.duration)||0,hr:Number(x.hr??x.avg_hr)||null,rpe:Number(x.rpe)||null,notes:x.notes||''};if(s.mins>0&&/^\d{4}-\d{2}-\d{2}$/.test(s.date)){sessions.push(s);added++}}sessions.sort((a,b)=>b.date.localeCompare(a.date));save();alert('Importerte '+added+' økter.')}catch(err){alert('Kunne ikke importere filen: '+err.message)}e.target.value=''};
+$('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const t=await f.text();let rows;if(f.name.endsWith('.json'))rows=JSON.parse(t);else{const lines=t.trim().split(/\r?
+/);const headers=lines.shift().split(',').map(x=>x.trim().toLowerCase());rows=lines.map(line=>{const v=line.split(',');const o={};headers.forEach((h,i)=>o[h]=v[i]?.trim());return o})}if(!Array.isArray(rows))throw Error('JSON må være en liste med økter');let added=0;for(const x of rows){const s={id:Date.now()+Math.random(),type:x.type||x.activity||'Løping',date:x.date||x.start_date||today(),km:Number(x.km??x.distance_km)||0,mins:Number(x.mins??x.duration_min??x.duration)||0,hr:Number(x.hr??x.avg_hr)||null,rpe:Number(x.rpe)||null,notes:x.notes||''};if(s.mins>0&&/^\d{4}-\d{2}-\d{2}$/.test(s.date)){sessions.push(s);added++}}sessions.sort((a,b)=>b.date.localeCompare(a.date));save();alert('Importerte '+added+' økter.')}catch(err){alert('Kunne ikke importere filen: '+err.message)}e.target.value=''};
 render();
 </script>
 </body></html>
