@@ -110,10 +110,8 @@ if(firebaseModulesReady){
  
  syncCloud=async function(){
   if(!currentUser)return;
-  const col=collection(db,"users",currentUser.uid,"sessions");
-  const existing=await getDocs(col);
-  const wanted=new Set(sessions.map(s=>String(s.id)));
-  for(const item of existing.docs){if(!wanted.has(item.id))await deleteDoc(item.ref)}
+  // Upsert only: never delete cloud sessions here, because Garmin imports
+  // may have been added by the scheduled GitHub workflow.
   for(const s of sessions){await setDoc(doc(db,"users",currentUser.uid,"sessions",String(s.id)),s)}
  }
  async function loadCloud(){
@@ -155,7 +153,7 @@ if(firebaseModulesReady){
   $("googleLoginBtn").classList.toggle("hidden",!!user);
   $("authEmail").disabled=!!user;
   $("authPassword").disabled=!!user;
-  $("authMessage").textContent=user?"Innlogget. Øktene dine synkroniseres privat til Firebase.":"Logg inn for å lagre øktene dine privat i Firebase.";
+  $("authMessage").textContent=user?"Innlogget. User UID: "+user.uid:"Logg inn for å lagre øktene dine privat i Firebase.";
   if(user){try{await loadCloud()}catch(err){showAuthError(err)}}
  });
  } catch(error) {
