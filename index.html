@@ -50,14 +50,14 @@
 <div class="section card"><div class="section-head"><h2>Planleggingsprinsipper</h2></div><div class="small">En god uke balanserer rolige økter, eventuelle kvalitetsøkter, restitusjon og annen idrett. Ikke legg harde løpeøkter tett på krevende fotballøkter. Øk belastningen gradvis, og ta hensyn til smerter, sykdom og søvn.</div></div>
 </main>
 <script type="module">
-let initializeApp, getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, GoogleAuthProvider, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged, getFirestore, collection, doc, getDocs, setDoc, deleteDoc;
+let initializeApp, getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged, getFirestore, collection, doc, getDocs, setDoc, deleteDoc;
 let firebaseModulesReady = false;
 try {
  const appSdk = await import("https://www.gstatic.com/firebasejs/12.7.0/firebase-app.js");
  const authSdk = await import("https://www.gstatic.com/firebasejs/12.7.0/firebase-auth.js");
  const dbSdk = await import("https://www.gstatic.com/firebasejs/12.7.0/firebase-firestore.js");
  ({initializeApp} = appSdk);
- ({getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,GoogleAuthProvider,signInWithRedirect,getRedirectResult,signOut,onAuthStateChanged} = authSdk);
+ ({getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged} = authSdk);
  ({getFirestore,collection,doc,getDocs,setDoc,deleteDoc} = dbSdk);
  firebaseModulesReady = true;
 } catch(error) {
@@ -65,6 +65,7 @@ try {
 }
 
 const $=id=>document.getElementById(id);
+$("googleLoginBtn").onclick=()=>{$("authMessage").textContent="Knappen reagerer, men Firebase er ikke ferdig startet. Status: "+$("authState").textContent;};
 const KEY='runcoach_sessions_v1';
 let sessions;
 let currentUser=null;
@@ -138,10 +139,9 @@ if(firebaseModulesReady){
  };
  $("googleLoginBtn").onclick=async()=>{
   $("authMessage").textContent="Åpner Google-innlogging …";
-  try{const provider=new GoogleAuthProvider();await signInWithRedirect(auth,provider)}
+  try{const provider=new GoogleAuthProvider();await signInWithPopup(auth,provider)}
   catch(err){showAuthError(err)}
  };
- getRedirectResult(auth).catch(err=>showAuthError(err));
  $("logoutBtn").onclick=()=>signOut(auth).catch(showAuthError);
  onAuthStateChanged(auth,async user=>{
   currentUser=user;
