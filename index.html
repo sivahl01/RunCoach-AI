@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>RunCoach AI</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#121d2e;--panel2:#17253a;--line:#26364d;--text:#edf4ff;--muted:#91a3bb;--green:#76e0ad;--blue:#79b8ff;--orange:#ffbd75}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#0b1220,#101b2d 65%,#0b1220);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif}header{padding:26px max(20px,calc((100% - 1100px)/2));border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:16px}h1{font-size:25px;margin:0;letter-spacing:-.7px}h1 span{color:var(--green)}.sub{color:var(--muted);font-size:13px;margin-top:4px}.wrap{max-width:1100px;margin:auto;padding:24px 20px 60px}.top{display:flex;justify-content:space-between;align-items:end;gap:12px;margin-bottom:20px}.date{color:var(--muted);font-size:13px}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:13px}.card{background:linear-gradient(150deg,var(--panel),#101a2a);border:1px solid var(--line);border-radius:16px;padding:18px;min-width:0}.metric{font-size:29px;font-weight:750;letter-spacing:-1px;margin:8px 0 2px}.muted,.label{color:var(--muted)}.label{font-size:12px;text-transform:uppercase;letter-spacing:.8px}.unit{font-size:13px;color:var(--muted);font-weight:500}.section{margin-top:24px}.section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;gap:12px}h2{font-size:18px;margin:0}button,.button{border:0;border-radius:10px;background:var(--green);color:#082016;font-weight:700;padding:10px 14px;cursor:pointer;font-size:13px}button.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}button:hover{filter:brightness(1.08)}.two{display:grid;grid-template-columns:1.15fr .85fr;gap:14px}.workout{display:flex;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}.workout:last-child{border:0}.tag{font-size:11px;color:var(--green);background:#18392f;padding:5px 8px;border-radius:20px;white-space:nowrap}.empty{color:var(--muted);padding:18px 0;font-size:14px}input,select{width:100%;background:#0c1625;border:1px solid var(--line);border-radius:9px;padding:10px;color:var(--text);font:inherit}label{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.advice{border-left:3px solid var(--green);padding:4px 0 4px 13px;line-height:1.55}.small{font-size:12px;color:var(--muted);line-height:1.5}.bar{height:8px;background:#24334a;border-radius:10px;overflow:hidden;margin-top:9px}.bar i{display:block;height:100%;background:var(--green);border-radius:10px}.chart{display:flex;align-items:end;gap:9px;height:130px;padding-top:14px}.colbar{flex:1;display:flex;flex-direction:column;justify-content:end;align-items:center;height:100%;gap:7px}.colbar i{width:100%;max-width:42px;background:linear-gradient(var(--blue),#3b78ad);border-radius:6px 6px 2px 2px;min-height:3px}.colbar span{font-size:10px;color:var(--muted)}.hidden{display:none}.notice{padding:10px 12px;border:1px solid #5c4930;background:#2a2117;color:#f2c58d;border-radius:10px;font-size:12px;margin-top:12px}
+@media(max-width:760px){.grid{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}header{padding:20px}.top{align-items:start;flex-direction:column}.metric{font-size:25px}}
+@media(max-width:380px){.formgrid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><div><h1>RunCoach <span>AI</span></h1><div class="sub">Treningsoversikt · analyse · progresjon</div></div><div class="tag">BETA · GRATIS</div></header>
+<main class="wrap">
+<div class="top"><div><h2>Treningsdashbord</h2><div class="date" id="today"></div></div><button id="addTop">+ Registrer økt</button></div>
+<div class="grid">
+ <div class="card"><div class="label">Økter totalt</div><div class="metric" id="total">0</div><div class="small">Registrerte treningsøkter</div></div>
+ <div class="card"><div class="label">Distanse totalt</div><div class="metric" id="distance">0 <span class="unit">km</span></div><div class="small">Summen av løpeøktene</div></div>
+ <div class="card"><div class="label">Tid totalt</div><div class="metric" id="hours">0 <span class="unit">timer</span></div><div class="small">Alle registrerte økter</div></div>
+ <div class="card"><div class="label">Siste 7 dager</div><div class="metric" id="week">0</div><div class="small">Økter denne uken</div></div>
+</div>
+<div class="section two">
+ <section class="card"><div class="section-head"><h2>Ukentlig aktivitet</h2><span class="small">Siste 7 dager</span></div><div class="chart" id="chart"></div></section>
+ <section class="card"><div class="section-head"><h2>Coachens vurdering</h2><span class="tag">Regelbasert</span></div><div id="advice" class="advice">Legg inn noen treningsøkter for å få en vurdering av treningsmengden.</div><p class="small" style="margin-top:14px">Forslagene er veiledende og basert på øktene du registrerer. De erstatter ikke trener eller medisinsk vurdering.</p></section>
+</div>
+<div class="section two">
+ <section class="card"><div class="section-head"><h2>Siste økter</h2><button class="secondary" id="export">Eksporter data</button></div><div id="list" class="empty">Ingen økter registrert ennå.</div></section>
+ <section class="card" id="formCard"><div class="section-head"><h2>Registrer treningsøkt</h2></div>
+ <form id="form">
+ <div class="formgrid"><div><label for="kind">Type</label><select id="kind"><option>Løping</option><option>Fotball</option><option>Styrke</option><option>Sykling</option><option>Annet</option></select></div><div><label for="date">Dato</label><input id="dateInput" type="date" required></div></div>
+ <div class="formgrid"><div><label for="km">Distanse (km)</label><input id="km" type="number" min="0" step=".01" placeholder="F.eks. 8"></div><div><label for="mins">Varighet (minutter)</label><input id="mins" type="number" min="1" step="1" required placeholder="F.eks. 42"></div></div>
+ <div class="formgrid"><div><label for="hr">Snittpuls (valgfritt)</label><input id="hr" type="number" min="40" max="230" placeholder="F.eks. 155"></div><div><label for="rpe">Opplevd belastning (1–10)</label><select id="rpe"><option value="">Ikke oppgitt</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select></div></div>
+ <label for="notes">Notat</label><input id="notes" maxlength="180" placeholder="Hvordan føltes økta?">
+ <div class="actions"><button type="submit">Lagre økt</button><button type="button" class="secondary" id="import">Importer CSV / JSON</button><input id="file" type="file" accept=".csv,.json" class="hidden"></div>
+ </form><div class="notice">Data lagres lokalt i nettleseren på denne enheten. Eksporter jevnlig som sikkerhetskopi. Garmin-konto er ikke koblet til ennå.</div>
+ </section>
+</div>
+<div class="section card"><div class="section-head"><h2>Planleggingsprinsipper</h2></div><div class="small">En god uke balanserer rolige økter, eventuelle kvalitetsøkter, restitusjon og annen idrett. Ikke legg harde løpeøkter tett på krevende fotballøkter. Øk belastningen gradvis, og ta hensyn til smerter, sykdom og søvn.</div></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const KEY='runcoach_sessions_v1';
+let sessions=load();
+function load(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch{return []}}
+function save(){localStorage.setItem(KEY,JSON.stringify(sessions));render()}
+function iso(d){return d.toISOString().slice(0,10)}
+function today(){return iso(new Date())}
+$('today').textContent=new Intl.DateTimeFormat('no-NO',{dateStyle:'full'}).format(new Date());
+$('dateInput').value=today();
+$('addTop').onclick=()=>$('formCard').scrollIntoView({behavior:'smooth'});
+$('form').addEventListener('submit',e=>{e.preventDefault();const s={id:Date.now(),type:$('kind').value,date:$('dateInput').value,km:Number($('km').value)||0,mins:Number($('mins').value),hr:Number($('hr').value)||null,rpe:Number($('rpe').value)||null,notes:$('notes').value.trim()};if(!s.date||!s.mins||s.mins<1)return;sessions.push(s);sessions.sort((a,b)=>b.date.localeCompare(a.date));save();e.target.reset();$('dateInput').value=today()});
+function render(){
+ const runs=sessions.filter(s=>s.type==='Løping');const now=new Date();const since=new Date(now);since.setDate(now.getDate()-6);since.setHours(0,0,0,0);
+ const week=sessions.filter(s=>new Date(s.date+'T12:00:00')>=since);
+ $('total').textContent=sessions.length;$('distance').innerHTML=runs.reduce((a,s)=>a+s.km,0).toFixed(1)+' <span class="unit">km</span>';$('hours').innerHTML=(sessions.reduce((a,s)=>a+s.mins,0)/60).toFixed(1)+' <span class="unit">timer</span>';$('week').textContent=week.length;
+ $('list').innerHTML=sessions.length?sessions.slice(0,8).map(s=>'<div class="workout"><div><strong>'+esc(s.type)+'</strong><div class="small">'+esc(s.date)+' · '+s.mins+' min'+(s.km?' · '+s.km.toFixed(2)+' km':'')+(s.hr?' · '+s.hr+' bpm':'')+'</div>'+(s.notes?'<div class="small">'+esc(s.notes)+'</div>':'')+'</div><button class="secondary" data-del="'+s.id+'" aria-label="Slett økt">Slett</button></div>').join(''):'Ingen økter registrert ennå.';
+ document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{sessions=sessions.filter(s=>s.id!==Number(b.dataset.del));save()});
+ const days=Array.from({length:7},(_,i)=>{let d=new Date();d.setDate(d.getDate()-6+i);return d});const vals=days.map(d=>sessions.filter(s=>s.date===iso(d)).reduce((a,s)=>a+s.mins,0));const max=Math.max(30,...vals);
+ $('chart').innerHTML=days.map((d,i)=>'<div class="colbar"><i style="height:'+Math.max(3,vals[i]/max*100)+'%"></i><span>'+['S','M','T','O','T','F','L'][d.getDay()]+'</span></div>').join('');
+ const recent=week.length;const hard=week.filter(s=>(s.rpe||0)>=7).length;let msg='Registrer flere økter, så kan jeg oppsummere treningsuka di.';if(recent){msg='Du har registrert '+recent+' økter de siste sju dagene. ';if(hard>=3)msg+='Flere økter er merket som harde. Prioriter restitusjon og unngå å stable flere harde dager. ';else msg+='Hold de rolige øktene rolige, og legg inn restitusjon mellom krevende økter. ';if(week.some(s=>s.type==='Fotball'))msg+='Fotball teller også som belastning når du planlegger løpingen.'} $('advice').textContent=msg;
+}
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+$('export').onclick=()=>download('runcoach-data.json',JSON.stringify(sessions,null,2),'application/json');
+function download(name,data,type){const a=document.createElement('a');const u=URL.createObjectURL(new Blob([data],{type}));a.href=u;a.download=name;a.click();URL.revokeObjectURL(u)}
+$('import').onclick=()=>$('file').click();
+$('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const t=await f.text();let rows;if(f.name.endsWith('.json'))rows=JSON.parse(t);else{const lines=t.trim().split(/\r?\n/);const headers=lines.shift().split(',').map(x=>x.trim().toLowerCase());rows=lines.map(line=>{const v=line.split(',');const o={};headers.forEach((h,i)=>o[h]=v[i]?.trim());return o})}if(!Array.isArray(rows))throw Error('JSON må være en liste med økter');let added=0;for(const x of rows){const s={id:Date.now()+Math.random(),type:x.type||x.activity||'Løping',date:x.date||x.start_date||today(),km:Number(x.km??x.distance_km)||0,mins:Number(x.mins??x.duration_min??x.duration)||0,hr:Number(x.hr??x.avg_hr)||null,rpe:Number(x.rpe)||null,notes:x.notes||''};if(s.mins>0&&/^\d{4}-\d{2}-\d{2}$/.test(s.date)){sessions.push(s);added++}}sessions.sort((a,b)=>b.date.localeCompare(a.date));save();alert('Importerte '+added+' økter.')}catch(err){alert('Kunne ikke importere filen: '+err.message)}e.target.value=''};
+render();
+</script>
+</body></html>
