@@ -64,6 +64,19 @@ try {
  console.error("Firebase kunne ikke lastes:", error);
 }
 
+const $=id=>document.getElementById(id);
+const KEY='runcoach_sessions_v1';
+let sessions;
+let currentUser=null;
+let cloudBusy=false;
+let syncCloud=async()=>{};
+function load(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch{return []}}
+sessions=load();
+function save(){
+ localStorage.setItem(KEY,JSON.stringify(sessions));
+ render();
+ if(currentUser&&!cloudBusy) syncCloud().catch(showAuthError);
+}
 const firebaseConfig = {
   apiKey: "AIzaSyCmbQviNftly60rGKEwFD2yPAFuQaG7huk",
   authDomain: "runcoach-ai-a8ef5.firebaseapp.com",
@@ -90,18 +103,7 @@ if(firebaseModulesReady){
  const auth = getAuth(firebaseApp);
  const db = getFirestore(firebaseApp);
  
- const $=id=>document.getElementById(id);
- const KEY='runcoach_sessions_v1';
- let sessions=load();
- let currentUser=null;
- let cloudBusy=false;
- function load(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch{return []}}
- function save(){
-  localStorage.setItem(KEY,JSON.stringify(sessions));
-  render();
-  if(currentUser&&!cloudBusy) syncCloud().catch(showAuthError);
- }
- async function syncCloud(){
+ syncCloud=async function(){
   if(!currentUser)return;
   const col=collection(db,"users",currentUser.uid,"sessions");
   const existing=await getDocs(col);
