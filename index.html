@@ -50,12 +50,20 @@
 <div class="section card"><div class="section-head"><h2>Planleggingsprinsipper</h2></div><div class="small">En god uke balanserer rolige økter, eventuelle kvalitetsøkter, restitusjon og annen idrett. Ikke legg harde løpeøkter tett på krevende fotballøkter. Øk belastningen gradvis, og ta hensyn til smerter, sykdom og søvn.</div></div>
 </main>
 <script>
+const authDiagnosticMessage=document.getElementById("authMessage");
 ["registerBtn","loginBtn","googleLoginBtn"].forEach(id=>{
  const button=document.getElementById(id);
  if(button) button.addEventListener("click",()=>{
-  document.getElementById("authMessage").textContent="Klikk registrert på "+id+".";
+  authDiagnosticMessage.textContent="Klikk registrert på "+id+".";
  });
 });
+authDiagnosticMessage.textContent="Tester tilkobling til Firebase …";
+Promise.all([
+ import("https://www.gstatic.com/firebasejs/12.7.0/firebase-app.js"),
+ import("https://www.gstatic.com/firebasejs/12.7.0/firebase-auth.js"),
+ import("https://www.gstatic.com/firebasejs/12.7.0/firebase-firestore.js")
+]).then(()=>{authDiagnosticMessage.textContent="Firebase-SDK lastet i nettleseren. Tester innlogging neste.";})
+.catch(error=>{authDiagnosticMessage.textContent="Firebase-SDK-feil: "+(error.message||String(error));});
 </script>
 <script type="module">
 const $=id=>document.getElementById(id);
