@@ -51,7 +51,7 @@
 </main>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-app.js";
-import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-auth.js";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, GoogleAuthProvider, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-auth.js";
 import { getFirestore, collection, doc, getDocs, setDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -122,9 +122,11 @@ $("loginBtn").onclick=async()=>{
  catch(err){showAuthError(err)}
 };
 $("googleLoginBtn").onclick=async()=>{
- try{const provider=new GoogleAuthProvider();await signInWithPopup(auth,provider)}
+ $("authMessage").textContent="Åpner Google-innlogging …";
+ try{const provider=new GoogleAuthProvider();await signInWithRedirect(auth,provider)}
  catch(err){showAuthError(err)}
 };
+getRedirectResult(auth).catch(err=>showAuthError(err));
 $("logoutBtn").onclick=()=>signOut(auth).catch(showAuthError);
 onAuthStateChanged(auth,async user=>{
  currentUser=user;
