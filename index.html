@@ -50,9 +50,19 @@
 <div class="section card"><div class="section-head"><h2>Planleggingsprinsipper</h2></div><div class="small">En god uke balanserer rolige økter, eventuelle kvalitetsøkter, restitusjon og annen idrett. Ikke legg harde løpeøkter tett på krevende fotballøkter. Øk belastningen gradvis, og ta hensyn til smerter, sykdom og søvn.</div></div>
 </main>
 <script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-app.js";
-import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, GoogleAuthProvider, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-auth.js";
-import { getFirestore, collection, doc, getDocs, setDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-firestore.js";
+let initializeApp, getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, GoogleAuthProvider, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged, getFirestore, collection, doc, getDocs, setDoc, deleteDoc;
+let firebaseModulesReady = false;
+try {
+ const appSdk = await import("https://www.gstatic.com/firebasejs/12.7.0/firebase-app.js");
+ const authSdk = await import("https://www.gstatic.com/firebasejs/12.7.0/firebase-auth.js");
+ const dbSdk = await import("https://www.gstatic.com/firebasejs/12.7.0/firebase-firestore.js");
+ ({initializeApp} = appSdk);
+ ({getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,GoogleAuthProvider,signInWithRedirect,getRedirectResult,signOut,onAuthStateChanged} = authSdk);
+ ({getFirestore,collection,doc,getDocs,setDoc,deleteDoc} = dbSdk);
+ firebaseModulesReady = true;
+} catch(error) {
+ console.error("Firebase kunne ikke lastes:", error);
+}
 
 const firebaseConfig = {
   apiKey: "AIzaSyCmbQviNftly60rGKEwFD2yPAFuQaG7huk",
@@ -62,44 +72,6 @@ const firebaseConfig = {
   messagingSenderId: "585812818218",
   appId: "1:585812818218:web:f3e6893d1134a0a379c653"
 };
-const firebaseApp = initializeApp(firebaseConfig);
-const auth = getAuth(firebaseApp);
-const db = getFirestore(firebaseApp);
-
-const $=id=>document.getElementById(id);
-const KEY='runcoach_sessions_v1';
-let sessions=load();
-let currentUser=null;
-let cloudBusy=false;
-function load(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch{return []}}
-function save(){
- localStorage.setItem(KEY,JSON.stringify(sessions));
- render();
- if(currentUser&&!cloudBusy) syncCloud().catch(showAuthError);
-}
-async function syncCloud(){
- if(!currentUser)return;
- const col=collection(db,"users",currentUser.uid,"sessions");
- const existing=await getDocs(col);
- const wanted=new Set(sessions.map(s=>String(s.id)));
- for(const item of existing.docs){if(!wanted.has(item.id))await deleteDoc(item.ref)}
- for(const s of sessions){await setDoc(doc(db,"users",currentUser.uid,"sessions",String(s.id)),s)}
-}
-async function loadCloud(){
- if(!currentUser)return;
- cloudBusy=true;
- try{
-  const snap=await getDocs(collection(db,"users",currentUser.uid,"sessions"));
-  const cloud=snap.docs.map(d=>d.data());
-  const merged=new Map();
-  for(const s of cloud)merged.set(String(s.id),s);
-  for(const s of sessions)if(!merged.has(String(s.id)))merged.set(String(s.id),s);
-  sessions=Array.from(merged.values()).sort((a,b)=>b.date.localeCompare(a.date));
-  localStorage.setItem(KEY,JSON.stringify(sessions));
-  render();
- }finally{cloudBusy=false}
- await syncCloud();
-}
 function showAuthError(err){
  const messages={
   "auth/email-already-in-use":"E-postadressen har allerede en konto. Prøv Logg inn.",
@@ -113,33 +85,77 @@ function showAuthError(err){
  };
  $("authMessage").textContent=messages[err.code]||("Feil: "+(err.message||"Ukjent feil"));
 }
-$("registerBtn").onclick=async()=>{
- try{await createUserWithEmailAndPassword(auth,$("authEmail").value.trim(),$("authPassword").value)}
- catch(err){showAuthError(err)}
-};
-$("loginBtn").onclick=async()=>{
- try{await signInWithEmailAndPassword(auth,$("authEmail").value.trim(),$("authPassword").value)}
- catch(err){showAuthError(err)}
-};
-$("googleLoginBtn").onclick=async()=>{
- $("authMessage").textContent="Åpner Google-innlogging …";
- try{const provider=new GoogleAuthProvider();await signInWithRedirect(auth,provider)}
- catch(err){showAuthError(err)}
-};
-getRedirectResult(auth).catch(err=>showAuthError(err));
-$("logoutBtn").onclick=()=>signOut(auth).catch(showAuthError);
-onAuthStateChanged(auth,async user=>{
- currentUser=user;
- $("authState").textContent=user?"Innlogget":"Ikke logget inn";
- $("logoutBtn").classList.toggle("hidden",!user);
- $("loginBtn").classList.toggle("hidden",!!user);
- $("registerBtn").classList.toggle("hidden",!!user);
- $("googleLoginBtn").classList.toggle("hidden",!!user);
- $("authEmail").disabled=!!user;
- $("authPassword").disabled=!!user;
- $("authMessage").textContent=user?"Innlogget. Øktene dine synkroniseres privat til Firebase.":"Logg inn for å lagre øktene dine privat i Firebase.";
- if(user){try{await loadCloud()}catch(err){showAuthError(err)}}
-});
+if(firebaseModulesReady){
+ const firebaseApp = initializeApp(firebaseConfig);
+ const auth = getAuth(firebaseApp);
+ const db = getFirestore(firebaseApp);
+ 
+ const $=id=>document.getElementById(id);
+ const KEY='runcoach_sessions_v1';
+ let sessions=load();
+ let currentUser=null;
+ let cloudBusy=false;
+ function load(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch{return []}}
+ function save(){
+  localStorage.setItem(KEY,JSON.stringify(sessions));
+  render();
+  if(currentUser&&!cloudBusy) syncCloud().catch(showAuthError);
+ }
+ async function syncCloud(){
+  if(!currentUser)return;
+  const col=collection(db,"users",currentUser.uid,"sessions");
+  const existing=await getDocs(col);
+  const wanted=new Set(sessions.map(s=>String(s.id)));
+  for(const item of existing.docs){if(!wanted.has(item.id))await deleteDoc(item.ref)}
+  for(const s of sessions){await setDoc(doc(db,"users",currentUser.uid,"sessions",String(s.id)),s)}
+ }
+ async function loadCloud(){
+  if(!currentUser)return;
+  cloudBusy=true;
+  try{
+   const snap=await getDocs(collection(db,"users",currentUser.uid,"sessions"));
+   const cloud=snap.docs.map(d=>d.data());
+   const merged=new Map();
+   for(const s of cloud)merged.set(String(s.id),s);
+   for(const s of sessions)if(!merged.has(String(s.id)))merged.set(String(s.id),s);
+   sessions=Array.from(merged.values()).sort((a,b)=>b.date.localeCompare(a.date));
+   localStorage.setItem(KEY,JSON.stringify(sessions));
+   render();
+  }finally{cloudBusy=false}
+  await syncCloud();
+ }
+ 
+ $("registerBtn").onclick=async()=>{
+  try{await createUserWithEmailAndPassword(auth,$("authEmail").value.trim(),$("authPassword").value)}
+  catch(err){showAuthError(err)}
+ };
+ $("loginBtn").onclick=async()=>{
+  try{await signInWithEmailAndPassword(auth,$("authEmail").value.trim(),$("authPassword").value)}
+  catch(err){showAuthError(err)}
+ };
+ $("googleLoginBtn").onclick=async()=>{
+  $("authMessage").textContent="Åpner Google-innlogging …";
+  try{const provider=new GoogleAuthProvider();await signInWithRedirect(auth,provider)}
+  catch(err){showAuthError(err)}
+ };
+ getRedirectResult(auth).catch(err=>showAuthError(err));
+ $("logoutBtn").onclick=()=>signOut(auth).catch(showAuthError);
+ onAuthStateChanged(auth,async user=>{
+  currentUser=user;
+  $("authState").textContent=user?"Innlogget":"Ikke logget inn";
+  $("logoutBtn").classList.toggle("hidden",!user);
+  $("loginBtn").classList.toggle("hidden",!!user);
+  $("registerBtn").classList.toggle("hidden",!!user);
+  $("googleLoginBtn").classList.toggle("hidden",!!user);
+  $("authEmail").disabled=!!user;
+  $("authPassword").disabled=!!user;
+  $("authMessage").textContent=user?"Innlogget. Øktene dine synkroniseres privat til Firebase.":"Logg inn for å lagre øktene dine privat i Firebase.";
+  if(user){try{await loadCloud()}catch(err){showAuthError(err)}}
+ });
+} else {
+ $("authState").textContent="Frakoblet";
+ $("authMessage").textContent="Firebase kunne ikke lastes. Økter kan fortsatt registreres lokalt.";
+}
 function iso(d){return d.toISOString().slice(0,10)}
 function today(){return iso(new Date())}
 $('today').textContent=new Intl.DateTimeFormat('no-NO',{dateStyle:'full'}).format(new Date());
