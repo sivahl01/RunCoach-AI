@@ -50,6 +50,8 @@
 <div class="section card"><div class="section-head"><h2>Planleggingsprinsipper</h2></div><div class="small">En god uke balanserer rolige økter, eventuelle kvalitetsøkter, restitusjon og annen idrett. Ikke legg harde løpeøkter tett på krevende fotballøkter. Øk belastningen gradvis, og ta hensyn til smerter, sykdom og søvn.</div></div>
 </main>
 <script type="module">
+const $=id=>document.getElementById(id);
+$("googleLoginBtn").onclick=()=>{$("authMessage").textContent="Knappen reagerer, men Firebase er ikke ferdig startet. Status: "+$("authState").textContent;};
 let initializeApp, getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged, getFirestore, collection, doc, getDocs, setDoc, deleteDoc;
 let firebaseModulesReady = false;
 try {
@@ -64,8 +66,6 @@ try {
  console.error("Firebase kunne ikke lastes:", error);
 }
 
-const $=id=>document.getElementById(id);
-$("googleLoginBtn").onclick=()=>{$("authMessage").textContent="Knappen reagerer, men Firebase er ikke ferdig startet. Status: "+$("authState").textContent;};
 const KEY='runcoach_sessions_v1';
 let sessions;
 let currentUser=null;
