@@ -99,6 +99,7 @@ function showAuthError(err){
  $("authMessage").textContent=messages[err.code]||("Feil: "+(err.message||"Ukjent feil"));
 }
 if(firebaseModulesReady){
+ try {
  const firebaseApp = initializeApp(firebaseConfig);
  const auth = getAuth(firebaseApp);
  const db = getFirestore(firebaseApp);
@@ -154,6 +155,11 @@ if(firebaseModulesReady){
   $("authMessage").textContent=user?"Innlogget. Øktene dine synkroniseres privat til Firebase.":"Logg inn for å lagre øktene dine privat i Firebase.";
   if(user){try{await loadCloud()}catch(err){showAuthError(err)}}
  });
+ } catch(error) {
+  console.error("Firebase-oppstart feilet:", error);
+  $("authState").textContent="Frakoblet";
+  $("authMessage").textContent="Firebase-feil: "+(error.message||"Ukjent feil")+". Økter kan fortsatt registreres lokalt.";
+ }
 } else {
  $("authState").textContent="Frakoblet";
  $("authMessage").textContent="Firebase kunne ikke lastes. Økter kan fortsatt registreres lokalt.";
