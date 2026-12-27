@@ -49,6 +49,14 @@
 </div>
 <div class="section card"><div class="section-head"><h2>Planleggingsprinsipper</h2></div><div class="small">En god uke balanserer rolige økter, eventuelle kvalitetsøkter, restitusjon og annen idrett. Ikke legg harde løpeøkter tett på krevende fotballøkter. Øk belastningen gradvis, og ta hensyn til smerter, sykdom og søvn.</div></div>
 </main>
+<script>
+["registerBtn","loginBtn","googleLoginBtn"].forEach(id=>{
+ const button=document.getElementById(id);
+ if(button) button.addEventListener("click",()=>{
+  document.getElementById("authMessage").textContent="Klikk registrert på "+id+".";
+ });
+});
+</script>
 <script type="module">
 const $=id=>document.getElementById(id);
 $("googleLoginBtn").onclick=()=>{$("authMessage").textContent="Knappen reagerer, men Firebase er ikke ferdig startet. Status: "+$("authState").textContent;};
