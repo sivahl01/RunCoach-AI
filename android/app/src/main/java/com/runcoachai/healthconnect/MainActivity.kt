@@ -92,7 +92,7 @@ class MainActivity : ComponentActivity() {
     private fun connectHealthConnect() {
         val sdkStatus = HealthConnectClient.getSdkStatus(
             this,
-            HealthConnectClient.DEFAULT_PROVIDER_PACKAGE_NAME
+            "com.google.android.apps.healthdata"
         )
         if (sdkStatus != HealthConnectClient.SDK_AVAILABLE) {
             status.text = "Health Connect er ikke tilgjengelig ennå. Installer eller oppdater Health Connect på Motorola, og prøv igjen."
