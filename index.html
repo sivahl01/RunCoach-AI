@@ -20,13 +20,18 @@
 body{background:var(--bg);font-size:14px}header{padding:17px max(16px,calc((100% - 1000px)/2));background:#101a29}h1{font-size:22px}.sub{font-size:12px}.wrap{max-width:1000px;padding:18px 16px 48px}.top{align-items:center;margin-bottom:14px}.top h2{font-size:21px}.grid{gap:10px}.card{background:#121d2e;border:1px solid #233249;border-radius:13px;padding:15px;box-shadow:none}.section{margin-top:16px}.section-head{margin-bottom:9px}h2{font-size:16px}.metric{font-size:26px;margin:6px 0 1px}.label{font-size:10px;letter-spacing:.6px}.small{font-size:11px}.two{gap:10px}.workout{padding:10px 0}.detail-grid{gap:10px}.detail-value{font-size:19px}.notice{font-size:11px}.authbox{margin-top:16px}.authbuttons{gap:6px}
 @media(max-width:760px){header{padding:15px 14px}.wrap{padding:14px 12px 36px}.nav-panel{justify-content:flex-start}.nav-panel a{font-size:12px;padding:9px 11px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.two{grid-template-columns:1fr}.card{padding:13px}.section{margin-top:13px}.metric{font-size:23px}.detail-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.top{flex-direction:row;align-items:center}.top h2{font-size:19px}}
 @media(max-width:380px){.formgrid{grid-template-columns:1fr}.nav-panel a{padding:8px 9px}}
+
+.app-page{display:none}.app-page.active{display:block}
+.nav-button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:transparent;color:var(--muted);border:0;border-radius:10px;padding:7px 5px;font-size:18px;min-width:0}
+.nav-button span{font-size:10px;font-weight:650}.nav-button.active{background:#18392f;color:var(--green)}.nav-button:hover{filter:none;background:var(--panel2);color:var(--text)}
+@media(max-width:760px){.app-nav{position:fixed;top:auto;bottom:0;left:0;right:0;padding:7px 8px calc(7px + env(safe-area-inset-bottom));background:rgba(11,18,32,.98);border-top:1px solid var(--line);border-bottom:0;box-shadow:0 -8px 24px rgba(0,0,0,.25)}.nav-panel{gap:3px}.nav-button{padding:6px 2px}.wrap{padding-bottom:calc(90px + env(safe-area-inset-bottom))}header{padding-bottom:12px}}
 </style>
 </head>
 <body>
 <header><div class="brand"><h1>RunCoach <span>AI</span></h1><div class="sub">Treningsoversikt · analyse · progresjon</div></div><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><button id="installAppBtn" class="secondary" type="button" hidden>Installer app</button><div class="tag">BETA · GRATIS</div></div></header>
-<nav class="app-nav" aria-label="Hovedmeny"><div class="nav-panel" id="navPanel"><a href="#dashboard">Hjem</a><a href="#analysis">Analyse</a><a href="#recent">Økter</a><a href="#formCard">＋ Registrer</a><a href="#account">Profil</a></div></nav>
+<nav class="app-nav" aria-label="Hovedmeny"><div class="nav-panel" id="navPanel"><button type="button" data-go="home" class="nav-button active">⌂<span>Hjem</span></button><button type="button" data-go="analysis" class="nav-button">▥<span>Analyse</span></button><button type="button" data-go="workouts" class="nav-button">≡<span>Økter</span></button><button type="button" data-go="register" class="nav-button">＋<span>Registrer</span></button><button type="button" data-go="profile" class="nav-button">○<span>Profil</span></button></div></nav>
 <main class="wrap">
-
+<div class="app-page active" data-page="home">
 <div class="top" id="dashboard"><div><h2>Treningsdashbord</h2><div class="date" id="today"></div></div><button id="addTop">+ Registrer økt</button></div>
 <div class="grid" id="overview">
  <div class="card"><div class="label">Økter totalt</div><div class="metric" id="total">0</div><div class="small">Registrerte treningsøkter</div></div>
@@ -38,6 +43,8 @@ body{background:var(--bg);font-size:14px}header{padding:17px max(16px,calc((100%
  <section class="card" id="weekly"><div class="section-head"><h2>Ukentlig aktivitet</h2><span class="small">Siste 7 dager</span></div><div class="chart" id="chart"></div></section>
  <section class="card"><div class="section-head"><h2>Coachens vurdering</h2><span class="tag">Regelbasert</span></div><div id="advice" class="advice">Legg inn noen treningsøkter for å få en vurdering av treningsmengden.</div><p class="small" style="margin-top:14px">Forslagene er veiledende og basert på øktene du registrerer. De erstatter ikke trener eller medisinsk vurdering.</p></section>
 </div>
+</div>
+<div class="app-page" data-page="analysis">
 <div class="section card" id="analysis">
  <div class="section-head"><h2>Automatisk treningsanalyse</h2><span class="tag">Oppdateres ved synk</span></div>
  <div class="grid">
@@ -58,9 +65,15 @@ body{background:var(--bg);font-size:14px}header{padding:17px max(16px,calc((100%
 <label for="workoutSelect">Velg økt</label><select id="workoutSelect"><option value="">Ingen økter ennå</option></select>
 <div class="detail-grid" id="workoutMetrics"></div><p class="small" id="workoutNotes">Velg en importert økt for å se tilgjengelige målinger.</p></div>
 
-<div class="section two">
- <section class="card" id="recent"><div class="section-head"><h2>Siste økter</h2><button class="secondary" id="export">Eksporter data</button></div><div id="list" class="empty">Ingen økter registrert ennå.</div></section>
- <section class="card" id="formCard"><div class="section-head"><h2>Registrer treningsøkt</h2></div>
+</div>
+<div class="app-page" data-page="workouts">
+<div class="section">
+<section class="card" id="recent"><div class="section-head"><h2>Siste økter</h2><button class="secondary" id="export">Eksporter data</button></div><div id="list" class="empty">Ingen økter registrert ennå.</div></section>
+</div>
+</div>
+<div class="app-page" data-page="register">
+<div class="section">
+<section class="card" id="formCard"><div class="section-head"><h2>Registrer treningsøkt</h2></div>
  <form id="form">
  <div class="formgrid"><div><label for="kind">Type</label><select id="kind"><option>Løping</option><option>Fotball</option><option>Styrke</option><option>Sykling</option><option>Annet</option></select></div><div><label for="date">Dato</label><input id="dateInput" type="date" required></div></div>
  <div class="formgrid"><div><label for="km">Distanse (km)</label><input id="km" type="number" min="0" step=".01" placeholder="F.eks. 8"></div><div><label for="mins">Varighet (minutter)</label><input id="mins" type="number" min="1" step="1" required placeholder="F.eks. 42"></div></div>
@@ -70,6 +83,8 @@ body{background:var(--bg);font-size:14px}header{padding:17px max(16px,calc((100%
  </form><div class="notice">Slik importerer du: Eksporter treningsdata fra Samsung Health. Velg ZIP-filen her, eller pakk den ut og velg trenings-CSV-filen. Nettleseren kan ikke hente Health Connect-data direkte.</div>
  </section>
 </div>
+</div>
+<div class="app-page" data-page="profile">
 <div class="section card" id="planning"><div class="section-head"><h2>Planleggingsprinsipper</h2></div><div class="small">En god uke balanserer rolige økter, eventuelle kvalitetsøkter, restitusjon og annen idrett. Ikke legg harde løpeøkter tett på krevende fotballøkter. Øk belastningen gradvis, og ta hensyn til smerter, sykdom og søvn.</div></div>
 <section class="card authbox" id="account">
  <div class="section-head"><h2>Privat konto og synkronisering</h2><span class="tag" id="authState">Ikke logget inn</span></div>
@@ -81,6 +96,7 @@ body{background:var(--bg);font-size:14px}header{padding:17px max(16px,calc((100%
  <div class="authstatus" id="authMessage">Logg inn for å lagre øktene dine privat i Firebase. Bruk aldri samme passord som på andre kontoer.</div>
 </section>
 
+</div>
 </main>
 
 <script type="module">
@@ -209,7 +225,7 @@ function iso(d){return d.toISOString().slice(0,10)}
 function today(){return iso(new Date())}
 $('today').textContent=new Intl.DateTimeFormat('no-NO',{dateStyle:'full'}).format(new Date());
 $('dateInput').value=today();
-$('addTop').onclick=()=>$('formCard').scrollIntoView({behavior:'smooth'});
+$('addTop').onclick=()=>showPage('register');
 $('form').addEventListener('submit',e=>{e.preventDefault();const s={id:Date.now(),type:$('kind').value,date:$('dateInput').value,km:Number($('km').value)||0,mins:Number($('mins').value),hr:Number($('hr').value)||null,rpe:Number($('rpe').value)||null,notes:$('notes').value.trim()};if(!s.date||!s.mins||s.mins<1)return;sessions.push(s);sessions.sort((a,b)=>b.date.localeCompare(a.date));save();e.target.reset();$('dateInput').value=today()});
 function render(){
  const runs=sessions.filter(s=>s.type==='Løping');const now=new Date();const since=new Date(now);since.setDate(now.getDate()-6);since.setHours(0,0,0,0);
@@ -384,6 +400,8 @@ $('file').onchange=async e=>{
  }catch(err){alert('Kunne ikke importere filen: '+(err.message||String(err)))}
  e.target.value='';
 };
+function showPage(name){document.querySelectorAll('.app-page').forEach(p=>p.classList.toggle('active',p.dataset.page===name));document.querySelectorAll('[data-go]').forEach(b=>b.classList.toggle('active',b.dataset.go===name));window.scrollTo({top:0,behavior:'instant'});}
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.go)));
 render();
 </script>
 <script>
