@@ -33,7 +33,7 @@ body{background:var(--bg);font-size:14px}header{padding:17px max(16px,calc((100%
 </head>
 <body>
 <header><div class="brand"><h1>RunCoach <span>AI</span></h1><div class="sub">Treningsoversikt · analyse · progresjon</div></div><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><button id="installAppBtn" class="secondary" type="button" hidden>Installer app</button><div class="tag">BETA · GRATIS</div></div></header>
-<nav class="app-nav" aria-label="Hovedmeny"><div class="nav-panel" id="navPanel"><button type="button" data-go="home" class="nav-button active">⌂<span>Hjem</span></button><button type="button" data-go="analysis" class="nav-button">▥<span>Analyse</span></button><button type="button" data-go="workouts" class="nav-button">≡<span>Økter</span></button><button type="button" data-go="register" class="nav-button">＋<span>Registrer</span></button><button type="button" data-go="planner" class="nav-button">◷<span>Plan</span></button><button type="button" data-go="profile" class="nav-button">○<span>Profil</span></button></div></nav>
+<nav class="app-nav" aria-label="Hovedmeny"><div class="nav-panel" id="navPanel"><button type="button" data-go="home" class="nav-button active">⌂<span>Hjem</span></button><button type="button" data-go="analysis" class="nav-button">▥<span>Analyse</span></button><button type="button" data-go="workouts" class="nav-button">≡<span>Økter</span></button><button type="button" data-go="register" class="nav-button">＋<span>Registrer</span></button><button type="button" data-go="planner" class="nav-button">◷<span>Plan</span></button><button type="button" data-go="profile" class="nav-button">○<span>Profil</span></button><button type="button" data-go="coach" class="nav-button">✦<span>Coach</span></button></div></nav>
 <main class="wrap">
 <div class="app-page active" data-page="home">
 <div class="top" id="dashboard"><div><h2>Treningsdashbord</h2><div class="date" id="today"></div></div><button id="addTop">+ Registrer økt</button></div>
@@ -148,6 +148,19 @@ body{background:var(--bg);font-size:14px}header{padding:17px max(16px,calc((100%
  <div class="section-head"><h2>Forslag til treningsuke</h2><span class="small">Oppdateres når du lager plan</span></div>
  <div id="planOutput" class="plan-output"><div class="empty">Ukeplanen vises her.</div></div>
  <p class="small" style="margin-top:12px">Dette er generelle forslag, ikke en fasit. Hold rolige økter i pratetempo, ha minst én rolig dag mellom krevende økter, og juster ned ved slitenhet, smerter eller sykdom. Ikke prøv å ta igjen økter du har mistet.</p>
+</section>
+</div>
+<div class="app-page" data-page="coach">
+<section class="card section">
+ <div class="section-head"><h2>RunCoach – treningscoach</h2><span class="tag">Fungerer uten server</span></div>
+ <p class="small">Dette er en lokal, regelbasert coach – ikke en AI-modell eller Copilot. Den bruker treningsøktene som er lagret i denne nettleseren. Ikke del personlige opplysninger.</p>
+ <div id="coachWelcome" class="advice">Spør om treningsuken din, øktene dine eller restitusjon.</div>
+ <div id="coachMessages" aria-live="polite" style="display:flex;flex-direction:column;gap:10px;margin-top:14px"></div>
+ <form id="coachForm" style="margin-top:14px">
+  <label for="coachInput">Melding</label>
+  <input id="coachInput" maxlength="300" placeholder="F.eks. Hvordan har treningsuken vært?" required>
+  <div class="actions"><button type="submit">Send melding</button><button type="button" class="secondary" id="coachClear">Tøm chat</button></div>
+ </form>
 </section>
 </div>
 <div class="app-page" data-page="profile">
@@ -538,6 +551,49 @@ $('planOutput').addEventListener('click',e=>{
 $('goalForm').addEventListener('submit',buildGoalPlan);
 $('clearGoal').onclick=()=>{localStorage.removeItem(goalKey);$('goalForm').reset();$('goalDays').value='3';$('goalSummary').textContent='Fyll inn målet ditt for å lage en ukeplan.';$('planOutput').innerHTML='<div class="empty">Ukeplanen vises her.</div>'};
 try{const g=JSON.parse(localStorage.getItem(goalKey)||'null');if(g){$('goalDistance').value=g.distance;$('goalMinutes').value=Math.floor(g.target/60);$('goalSeconds').value=g.target%60;$('goalDays').value=g.count;$('currentDistance').value=g.currentDistance||'';$('currentMinutes').value=g.currentTime?Math.floor(g.currentTime/60):'';$('currentSeconds').value=g.currentTime?g.currentTime%60:0;document.querySelectorAll('input[name="runDay"]').forEach(x=>x.checked=(g.runDays||g.days||[]).includes(x.value));document.querySelectorAll('input[name="footballDay"]').forEach(x=>x.checked=(g.footballDays||[]).includes(x.value));$('goalForm').requestSubmit()}}catch(err){console.warn('Kunne ikke hente lagret mål',err)}
+
+const coachMessages=$('coachMessages');
+function coachReply(question){
+ const q=String(question||'').toLowerCase();
+ const sorted=[...sessions].sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
+ const recent=sorted.slice(0,7);
+ const weekStart=new Date();weekStart.setDate(weekStart.getDate()-6);weekStart.setHours(0,0,0,0);
+ const week=sessions.filter(x=>x.date&&new Date(x.date+'T12:00:00')>=weekStart);
+ const run=week.filter(x=>x.type==='Løping'),football=week.filter(x=>x.type==='Fotball'),bike=week.filter(x=>x.type==='Sykling'),strength=week.filter(x=>x.type==='Styrke');
+ const minutes=week.reduce((n,x)=>n+(Number(x.mins)||0),0);
+ const latest=sorted[0];
+ if(!sessions.length)return 'Jeg finner ingen registrerte økter ennå. Registrer eller importer noen økter først, så kan jeg oppsummere treningsloggen din.';
+ if(/uke|denne uka|siste 7|mengde|belastning/.test(q)){
+  let out='De siste 7 dagene har du registrert '+week.length+' økter og '+Math.round(minutes)+' minutter totalt. Løping: '+run.length+', fotball: '+football.length+', sykling: '+bike.length+', styrke: '+strength.length+'. ';
+  out+=week.length>=5?'Dette kan være en travel treningsuke. Prioriter søvn og rolige dager, og ikke legg på ekstra harde økter bare for å nå et tall.':'Se på hvordan kroppen kjennes før du planlegger mer. Ha minst én ordentlig hviledag ved behov.';
+  return out;
+ }
+ if(/siste|nyeste|forrige økt/.test(q)){
+  return latest?'Siste registrerte økt: '+latest.type+' den '+latest.date+', '+Math.round(Number(latest.mins)||0)+' minutter'+(latest.km?' og '+Number(latest.km).toFixed(2)+' km':'')+'. '+(latest.notes||'Ingen notater er lagt til.'):'Ingen siste økt funnet.';
+ }
+ if(/løp|løping|tempo|fart/.test(q)){
+  const runs=sessions.filter(x=>x.type==='Løping'&&Number(x.km)>0&&Number(x.mins)>0).slice(0,10);
+  if(!runs.length)return 'Jeg finner ingen løpeturer med både distanse og varighet. Registrer en løpetur for å få en enkel oppsummering.';
+  const p=runs.map(x=>Number(x.mins)/Number(x.km)).filter(Number.isFinite);
+  const avg=p.reduce((a,b)=>a+b,0)/p.length;
+  return 'Jeg finner '+runs.length+' av de siste løpeturene med distanse og varighet. Gjennomsnittstempoet for disse er omtrent '+Math.floor(avg)+':'+String(Math.round((avg%1)*60)%60).padStart(2,'0')+' min/km. Sammenlign helst økter med lignende terreng, vær og innsats – ikke jag tempo på rolige dager.';
+ }
+ if(/fotball|sykkel|sykling|styrke/.test(q)){
+  return 'Siste 7 dager: '+football.length+' fotballøkter, '+bike.length+' sykkeløkter og '+strength.length+' styrkeøkter. Husk at fotball også gir betydelig treningsbelastning. Unngå å stable harde økter oppå hverandre.';
+ }
+ if(/hvile|restit|sliten|vondt|smerte|syk/.test(q)){
+  return 'Hvis du er sliten, syk eller har smerter, velg hvile eller svært lett aktivitet fremfor en hard økt. Ved vedvarende smerter eller sykdom bør du snakke med foresatt og trener eller helsepersonell.';
+ }
+ return 'Jeg kan foreløpig svare med enkle oppsummeringer av treningsloggen: skriv for eksempel «Hvordan har treningsuken vært?», «Oppsummer siste løpetur», «Hvordan går løpingen?» eller «Hvor mye fotball og styrke har jeg registrert?». Jeg lager ikke frie AI-svar.';
+}
+function addCoachMessage(text,who){
+ const bubble=document.createElement('div');bubble.style.cssText='padding:11px 13px;border:1px solid var(--line);border-radius:12px;background:'+(who==='you'?'#18392f':'#0e1929')+';line-height:1.5;white-space:pre-wrap';
+ const label=document.createElement('strong');label.textContent=who==='you'?'Du':'RunCoach';label.style.display='block';label.style.marginBottom='4px';
+ const body=document.createElement('span');body.textContent=text;bubble.append(label,body);coachMessages.appendChild(bubble);
+}
+$('coachForm').addEventListener('submit',e=>{e.preventDefault();const input=$('coachInput');const q=input.value.trim();if(!q)return;addCoachMessage(q,'you');addCoachMessage(coachReply(q),'coach');input.value='';coachMessages.scrollTop=coachMessages.scrollHeight;});
+$('coachClear').addEventListener('click',()=>{coachMessages.innerHTML='';});
+
 function showPage(name){document.querySelectorAll('.app-page').forEach(p=>p.classList.toggle('active',p.dataset.page===name));document.querySelectorAll('[data-go]').forEach(b=>b.classList.toggle('active',b.dataset.go===name));window.scrollTo({top:0,behavior:'instant'});}
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.go)));
 render();
