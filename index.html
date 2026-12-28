@@ -131,6 +131,59 @@ label{font-weight:650;letter-spacing:.1px}
  *,*::before,*::after{scroll-behavior:auto!important;transition:none!important}
 }
 
+
+/* Modern typography and more readable sizing */
+:root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+body{font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
+header h1{font-size:27px;letter-spacing:-1.15px}
+header .sub{font-size:14px;line-height:1.5}
+.wrap{max-width:1080px;padding-top:28px}
+.top h2{font-size:27px;letter-spacing:-.8px}
+.section-head h2,.section h2{font-size:20px;letter-spacing:-.35px}
+.card{padding:21px;border-radius:20px}
+.metric{font-size:34px;line-height:1.15}
+.label{font-size:12px;letter-spacing:.85px}
+.small,.muted,.date{font-size:13px;line-height:1.6}
+button,.button{font-size:14px;min-height:44px;padding:12px 17px}
+button.secondary{font-weight:650}
+input,select{font-size:16px;min-height:48px;padding:12px 13px}
+label{font-size:14px;margin:12px 0 6px}
+.nav-button span{font-size:11px}
+.workout-title{font-size:16px}
+.workout-date{font-size:13px}
+.workout-stat{font-size:12px;padding:5px 9px}
+.plan-day-main>div{font-size:14px;line-height:1.6}
+.notice,.advice{font-size:14px;line-height:1.65}
+.empty{font-size:14px}
+@media(min-width:761px){
+ .grid{gap:14px}
+ .section{margin-top:24px}
+ .two{gap:14px}
+}
+@media(max-width:760px){
+ body{font-size:16px}
+ header{padding:17px 16px}
+ header h1{font-size:25px}
+ header .sub{font-size:13px}
+ .wrap{padding:19px 14px calc(108px + env(safe-area-inset-bottom))}
+ .top h2{font-size:24px}
+ .section-head h2,.section h2{font-size:19px}
+ .card{padding:17px;border-radius:18px}
+ .metric{font-size:30px}
+ .label{font-size:11px}
+ .small,.muted,.date{font-size:13px}
+ button,.button{font-size:14px;min-height:46px}
+ .nav-button{min-height:52px}
+ .nav-button span{font-size:11px}
+ .workout-title{font-size:15px}
+ .plan-day-main>div{font-size:13px}
+}
+@media(max-width:380px){
+ .metric{font-size:27px}
+ .card{padding:14px}
+ .nav-button span{font-size:10px}
+}
+
 </style>
 </head>
 <body>
