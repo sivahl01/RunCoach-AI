@@ -27,6 +27,10 @@ import androidx.lifecycle.lifecycleScope
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.SetOptions
+import com.google.android.gms.tasks.Task
+import com.google.android.gms.tasks.Tasks
 import com.google.firebase.auth.GoogleAuthProvider
 import java.time.Instant
 import java.time.temporal.ChronoUnit
@@ -216,7 +220,6 @@ class MainActivity : ComponentActivity() {
                     )
                 )
                 val sessions = response.records.sortedByDescending { it.startTime }
-                status.text = "Health Connect fungerer. Fant ${sessions.size} treningsøkter siste 90 dager."
                 details.text = if (sessions.isEmpty()) {
                     "Ingen treningsøkter funnet. Kontroller at datakilden deler treningsdata med Health Connect."
                 } else {
@@ -224,6 +227,55 @@ class MainActivity : ComponentActivity() {
                         val date = session.startTime.toString().take(16).replace("T", " ")
                         val minutes = ChronoUnit.MINUTES.between(session.startTime, session.endTime)
                         "${session.exerciseType}: ${date} · ${minutes} min"
+                    }
+                }
+
+                val user = auth.currentUser
+                if (user == null) {
+                    status.text = "Fant ${sessions.size} økter. Logg inn med Google for å synkronisere dem til RunCoach AI."
+                    return@launch
+                }
+
+                if (sessions.isEmpty()) {
+                    status.text = "Health Connect fungerer. Ingen nye treningsøkter å synkronisere."
+                    return@launch
+                }
+
+                val collection = FirebaseFirestore.getInstance()
+                    .collection("users")
+                    .document(user.uid)
+                    .collection("sessions")
+                val writes = sessions.map { session ->
+                    val recordId = session.metadata.id
+                    val type = when (session.exerciseType) {
+                        ExerciseSessionRecord.EXERCISE_TYPE_RUNNING -> "Løping"
+                        ExerciseSessionRecord.EXERCISE_TYPE_BIKING -> "Sykling"
+                        ExerciseSessionRecord.EXERCISE_TYPE_WALKING -> "Gåtur"
+                        ExerciseSessionRecord.EXERCISE_TYPE_STRENGTH_TRAINING -> "Styrke"
+                        else -> "Annet"
+                    }
+                    val date = session.startTime.toString().take(10)
+                    val minutes = ChronoUnit.SECONDS.between(session.startTime, session.endTime) / 60.0
+                    val data = hashMapOf<String, Any>(
+                        "id" to "hc_$recordId",
+                        "type" to type,
+                        "date" to date,
+                        "mins" to minutes,
+                        "source" to "health_connect",
+                        "notes" to "Health Connect",
+                        "startTime" to session.startTime.toEpochMilli(),
+                        "endTime" to session.endTime.toEpochMilli(),
+                        "healthConnectRecordId" to recordId
+                    )
+                    collection.document("hc_$recordId").set(data, SetOptions.merge())
+                }
+                Tasks.whenAllComplete(writes).addOnCompleteListener { completed ->
+                    val successful = writes.count { it.isSuccessful }
+                    val failed = writes.size - successful
+                    status.text = if (failed == 0) {
+                        "Synkronisering fullført: $successful treningsøkter lagret i RunCoach AI."
+                    } else {
+                        "Synkronisert: $successful. Feilet: $failed. Kontroller internett og prøv igjen."
                     }
                 }
             } catch (error: Exception) {
