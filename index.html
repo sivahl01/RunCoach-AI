@@ -52,17 +52,20 @@ body{background:var(--bg);font-size:14px}header{padding:17px max(16px,calc((100%
 <div class="section card" id="analysis">
  <div class="section-head"><h2>Automatisk treningsanalyse</h2><span class="tag">Oppdateres ved synk</span></div>
  <div class="grid">
-  <div><div class="label">Løpedistanse · 7 dager</div><div class="metric" id="analysisDistance">0 km</div></div>
-  <div><div class="label">Løpetid · 7 dager</div><div class="metric" id="analysisTime">0 min</div></div>
-  <div><div class="label">Gjennomsnittstempo</div><div class="metric" id="analysisPace">–</div></div>
-  <div><div class="label">Lengste løpetur</div><div class="metric" id="analysisLongest">–</div></div>
+  <div><div class="label">Løping · distanse siste 7 dager</div><div class="metric" id="analysisDistance">0 km</div></div>
+  <div><div class="label">Løping · snittempo</div><div class="metric" id="analysisPace">–</div></div>
+  <div><div class="label">Sykling · distanse siste 7 dager</div><div class="metric" id="cyclingDistance">0 km</div></div>
+  <div><div class="label">Sykling · snitthastighet</div><div class="metric" id="cyclingSpeed">–</div></div>
+  <div><div class="label">Styrkeøkter · siste 7 dager</div><div class="metric" id="strengthCount">0</div></div>
+  <div><div class="label">Treningstid · siste 7 dager</div><div class="metric" id="analysisTime">0 min</div></div>
  </div>
  <p class="advice" id="analysisText">Legg inn eller synkroniser løpeøkter for å få en analyse.</p>
  <p class="small">Analysen oppsummerer registrerte data. Den er ikke en medisinsk vurdering eller en erstatning for trener.</p>
 </div>
 <div class="section card" id="progress">
 <div class="section-head"><h2>Utvikling over tid</h2><span class="small">Nyeste økt først · 10 siste</span></div>
-<div class="two"><div><div class="label">Tempo · min/km</div><div class="trend-chart" id="paceTrend"></div></div><div><div class="label">Snittpuls · bpm</div><div class="trend-chart" id="hrTrend"></div></div></div>
+<div class="two"><div><div class="label">Løping · tempo min/km</div><div class="trend-chart" id="paceTrend"></div></div><div><div class="label">Sykling · hastighet km/t</div><div class="trend-chart" id="cyclingTrend"></div></div></div>
+<div class="two" style="margin-top:12px"><div><div class="label">Styrke · registrerte økter</div><div class="trend-chart" id="strengthTrend"></div></div><div><div class="label">Snittpuls · bpm</div><div class="trend-chart" id="hrTrend"></div></div></div>
 <div class="small">Diagrammene viser registrerte økter i dato-rekkefølge. Sammenlign økter med omtrent like forhold og intensitet.</div>
 </div>
 <div class="section card" id="drilldown" hidden><div class="section-head"><h2 id="drillTitle">Detaljer</h2><button type="button" class="secondary" id="closeDrill">Lukk</button></div><div id="drillContent" class="small"></div></div>
@@ -81,8 +84,13 @@ body{background:var(--bg);font-size:14px}header{padding:17px max(16px,calc((100%
 <section class="card" id="formCard"><div class="section-head"><h2>Registrer treningsøkt</h2></div>
  <form id="form">
  <div class="formgrid"><div><label for="kind">Type</label><select id="kind"><option>Løping</option><option>Fotball</option><option>Styrke</option><option>Sykling</option><option>Annet</option></select></div><div><label for="date">Dato</label><input id="dateInput" type="date" required></div></div>
- <div class="formgrid"><div><label for="km">Distanse (km)</label><input id="km" type="number" min="0" step=".01" placeholder="F.eks. 8"></div><div><label for="mins">Varighet (minutter)</label><input id="mins" type="number" min="1" step="1" required placeholder="F.eks. 42"></div></div>
+ <div class="formgrid"><div id="distanceField"><label for="km">Distanse (km)</label><input id="km" type="number" min="0" step=".01" placeholder="F.eks. 8"></div><div><label for="mins">Varighet (minutter)</label><input id="mins" type="number" min="1" step="1" required placeholder="F.eks. 42"></div></div>
+ <div id="strengthFields" class="hidden">
+  <div class="formgrid"><div><label for="exercise">Øvelse / fokus</label><input id="exercise" maxlength="80" placeholder="F.eks. knebøy, overkropp"></div><div><label for="sets">Antall sett</label><input id="sets" type="number" min="0" max="100" placeholder="F.eks. 3"></div></div>
+  <div class="formgrid"><div><label for="reps">Repetisjoner per sett</label><input id="reps" type="number" min="0" max="500" placeholder="F.eks. 8"></div><div><label for="load">Belastning (kg, valgfritt)</label><input id="load" type="number" min="0" step=".5" placeholder="F.eks. 20"></div></div>
+ </div>
  <div class="formgrid"><div><label for="hr">Snittpuls (valgfritt)</label><input id="hr" type="number" min="40" max="230" placeholder="F.eks. 155"></div><div><label for="rpe">Opplevd belastning (1–10)</label><select id="rpe"><option value="">Ikke oppgitt</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select></div></div>
+ <div class="formgrid" id="enduranceFields"><div><label for="cadenceInput">Stegfrekvens / tråkkfrekvens (valgfritt)</label><input id="cadenceInput" type="number" min="0" max="300" placeholder="spm"></div><div><label for="powerInput">Snittkraft (watt, valgfritt)</label><input id="powerInput" type="number" min="0" placeholder="W"></div></div>
  <label for="notes">Notat</label><input id="notes" maxlength="180" placeholder="Hvordan føltes økta?">
  <div class="actions"><button type="submit">Lagre økt</button><button type="button" class="secondary" id="import">Importer fra Samsung Health</button><input id="file" type="file" accept=".zip,.csv,.json,.gpx,.tcx" class="hidden"></div>
  </form><div class="notice">Slik importerer du: Eksporter treningsdata fra Samsung Health. Velg ZIP-filen her, eller pakk den ut og velg trenings-CSV-filen. Nettleseren kan ikke hente Health Connect-data direkte.</div>
@@ -283,45 +291,29 @@ function today(){return iso(new Date())}
 $('today').textContent=new Intl.DateTimeFormat('no-NO',{dateStyle:'full'}).format(new Date());
 $('dateInput').value=today();
 $('addTop').onclick=()=>showPage('register');
-$('form').addEventListener('submit',e=>{e.preventDefault();const s={id:Date.now(),type:$('kind').value,date:$('dateInput').value,km:Number($('km').value)||0,mins:Number($('mins').value),hr:Number($('hr').value)||null,rpe:Number($('rpe').value)||null,notes:$('notes').value.trim()};if(!s.date||!s.mins||s.mins<1)return;sessions.push(s);sessions.sort((a,b)=>b.date.localeCompare(a.date));save();e.target.reset();$('dateInput').value=today()});
+function updateRegistrationFields(){const type=$('kind').value;const strength=type==='Styrke';$('strengthFields').classList.toggle('hidden',!strength);$('enduranceFields').classList.toggle('hidden',strength);$('distanceField').classList.toggle('hidden',strength);$('km').required=false}
+$('kind').addEventListener('change',updateRegistrationFields);updateRegistrationFields();
+$('form').addEventListener('submit',e=>{e.preventDefault();const type=$('kind').value;const s={id:Date.now(),type,date:$('dateInput').value,km:Number($('km').value)||0,mins:Number($('mins').value),hr:Number($('hr').value)||null,rpe:Number($('rpe').value)||null,cadence:Number($('cadenceInput').value)||null,avgPower:Number($('powerInput').value)||null,exercise:$('exercise').value.trim(),sets:Number($('sets').value)||null,reps:Number($('reps').value)||null,load:Number($('load').value)||null,notes:$('notes').value.trim()};if(!s.date||!s.mins||s.mins<1)return;if(type==='Styrke'&&!s.exercise&&!s.sets&&!s.reps&&!s.notes){$('exercise').focus();alert('Legg inn en øvelse eller et kort notat om styrkeøkten.');return}sessions.push(s);sessions.sort((a,b)=>b.date.localeCompare(a.date));save();e.target.reset();$('dateInput').value=today();updateRegistrationFields()});
 function render(){
  sessions.sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))||Number(b.id)-Number(a.id));
- const runs=sessions.filter(s=>s.type==='Løping');const now=new Date();const since=new Date(now);since.setDate(now.getDate()-6);since.setHours(0,0,0,0);
+ const runs=sessions.filter(s=>s.type==='Løping'),rides=sessions.filter(s=>s.type==='Sykling'),strength=sessions.filter(s=>s.type==='Styrke');const now=new Date();const since=new Date(now);since.setDate(now.getDate()-6);since.setHours(0,0,0,0);
  const week=sessions.filter(s=>new Date(s.date+'T12:00:00')>=since);
- $('total').textContent=sessions.length;$('distance').innerHTML=runs.reduce((a,s)=>a+s.km,0).toFixed(1)+' <span class="unit">km</span>';$('hours').innerHTML=(sessions.reduce((a,s)=>a+s.mins,0)/60).toFixed(1)+' <span class="unit">timer</span>';$('week').textContent=week.length;
- $('list').innerHTML=sessions.length?sessions.slice(0,12).map((s,i)=>'<div class="workout"><div class="workout-info" role="button" tabindex="0" data-open-workout="'+esc(String(s.id))+'"><div class="workout-title"><strong>'+esc(s.type)+'</strong>'+(i===0?'<span class="latest-tag">NYESTE</span>':'')+'</div><div class="workout-date">'+esc(s.date)+'</div><div class="workout-stats"><span class="workout-stat">'+fmt(s.mins,1)+' min</span>'+(s.km?'<span class="workout-stat">'+fmt(s.km,2)+' km</span>':'')+(s.hr?'<span class="workout-stat">'+fmt(s.hr)+' bpm</span>':'')+(s.cadence?'<span class="workout-stat">'+fmt(s.cadence)+' spm</span>':'')+'</div>'+(s.notes?'<div class="small" style="margin-top:7px">'+esc(s.notes)+'</div>':'')+'</div><details class="workout-menu"><summary aria-label="Flere valg" title="Flere valg">⋯</summary><button type="button" data-del="'+s.id+'">Slett økt</button></details></div>').join(''):'Ingen økter registrert ennå.';
- document.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{
-  const id=b.dataset.del;
-  sessions=sessions.filter(s=>String(s.id)!==id);
-  save();
-  try{await deleteCloudSession(id)}catch(err){showAuthError(err)}
- });
+ $('total').textContent=sessions.length;$('distance').innerHTML=sessions.filter(s=>['Løping','Sykling'].includes(s.type)).reduce((a,s)=>a+(Number(s.km)||0),0).toFixed(1)+' <span class="unit">km</span>';$('hours').innerHTML=(sessions.reduce((a,s)=>a+(Number(s.mins)||0),0)/60).toFixed(1)+' <span class="unit">timer</span>';$('week').textContent=week.length;
+ $('list').innerHTML=sessions.length?sessions.slice(0,12).map((s,i)=>'<div class="workout"><div class="workout-info" role="button" tabindex="0" data-open-workout="'+esc(String(s.id))+'"><div class="workout-title"><strong>'+esc(s.type)+'</strong>'+(i===0?'<span class="latest-tag">NYESTE</span>':'')+'</div><div class="workout-date">'+esc(s.date)+'</div><div class="workout-stats"><span class="workout-stat">'+fmt(s.mins,1)+' min</span>'+(s.km?'<span class="workout-stat">'+fmt(s.km,2)+' km</span>':'')+(s.hr?'<span class="workout-stat">'+fmt(s.hr)+' bpm</span>':'')+(s.cadence?'<span class="workout-stat">'+fmt(s.cadence)+' spm</span>':'')+(s.exercise?'<span class="workout-stat">'+esc(s.exercise)+'</span>':'')+(s.sets?'<span class="workout-stat">'+fmt(s.sets)+' sett</span>':'')+'</div>'+(s.notes?'<div class="small" style="margin-top:7px">'+esc(s.notes)+'</div>':'')+'</div><details class="workout-menu"><summary aria-label="Flere valg" title="Flere valg">⋯</summary><button type="button" data-del="'+s.id+'">Slett økt</button></details></div>').join(''):'Ingen økter registrert ennå.';
+ document.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{const id=b.dataset.del;sessions=sessions.filter(s=>String(s.id)!==id);save();try{await deleteCloudSession(id)}catch(err){showAuthError(err)}});
  document.querySelectorAll('[data-open-workout]').forEach(el=>{const open=()=>showWorkoutDetails(el.dataset.openWorkout);el.addEventListener('click',open);el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}})});
- const days=Array.from({length:7},(_,i)=>{let d=new Date();d.setDate(d.getDate()-6+i);return d});const vals=days.map(d=>sessions.filter(s=>s.date===iso(d)).reduce((a,s)=>a+s.mins,0));const max=Math.max(30,...vals);
+ const days=Array.from({length:7},(_,i)=>{let d=new Date();d.setDate(d.getDate()-6+i);return d});const vals=days.map(d=>sessions.filter(s=>s.date===iso(d)).reduce((a,s)=>a+(Number(s.mins)||0),0));const max=Math.max(30,...vals);
  $('chart').innerHTML=days.map((d,i)=>'<div class="colbar interactive-chart-item" role="button" tabindex="0" data-day="'+iso(d)+'" aria-label="Vis økter '+iso(d)+'"><i style="height:'+Math.max(3,vals[i]/max*100)+'%"></i><span>'+['S','M','T','O','T','F','L'][d.getDay()]+'</span></div>').join('');$('chart').querySelectorAll('[data-day]').forEach(b=>{const open=()=>showDayDetails(b.dataset.day);b.addEventListener('click',open);b.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}})});
- const runWeek=week.filter(s=>s.type==='Løping'&&Number(s.km)>0&&Number(s.mins)>0);
- const runKm=runWeek.reduce((a,s)=>a+Number(s.km),0);
- const runMins=runWeek.reduce((a,s)=>a+Number(s.mins),0);
- const pace=runKm>0?runMins/runKm:null;
- const paceText=pace!==null?Math.floor(pace)+':'+String(Math.round((pace%1)*60)).padStart(2,'0')+' /km':'–';
- const longest=runs.reduce((best,s)=>Number(s.km)>Number(best?.km||0)?s:best,null);
- $('analysisDistance').textContent=runKm.toFixed(1)+' km';
- $('analysisTime').textContent=Math.round(runMins)+' min';
- $('analysisPace').textContent=paceText;
- $('analysisLongest').textContent=longest?Number(longest.km).toFixed(1)+' km':'–';
- let analysis='Ingen løpeøkter med både distanse og varighet er registrert de siste sju dagene.';
- if(runWeek.length){
-  analysis='Du har '+runWeek.length+' løpeøkter siste sju dager, totalt '+runKm.toFixed(1)+' km. ';
-  if(runWeek.length>1)analysis+='Snittempoet for disse øktene er '+paceText+'. ';
-  const prevStart=new Date(since);prevStart.setDate(prevStart.getDate()-7);
-  const prevEnd=new Date(since);prevEnd.setDate(prevEnd.getDate()-1);
-  const prevRuns=sessions.filter(s=>s.type==='Løping'&&s.date>=iso(prevStart)&&s.date<=iso(prevEnd)&&Number(s.km)>0);
-  const prevKm=prevRuns.reduce((a,s)=>a+Number(s.km),0);
-  if(prevRuns.length)analysis+='Uken før var løpedistansen '+prevKm.toFixed(1)+' km ('+(runKm-prevKm>=0?'+':'')+(runKm-prevKm).toFixed(1)+' km sammenlignet). ';
-  if(runWeek.some(s=>s.source==='samsung-health'))analysis+='Samsung Health-data er inkludert i oppsummeringen.';
- }
+ const runWeek=week.filter(s=>s.type==='Løping'&&Number(s.km)>0&&Number(s.mins)>0),rideWeek=week.filter(s=>s.type==='Sykling'&&Number(s.km)>0&&Number(s.mins)>0),strengthWeek=week.filter(s=>s.type==='Styrke');
+ const runKm=runWeek.reduce((a,s)=>a+Number(s.km),0),runMins=runWeek.reduce((a,s)=>a+Number(s.mins),0),rideKm=rideWeek.reduce((a,s)=>a+Number(s.km),0),rideMins=rideWeek.reduce((a,s)=>a+Number(s.mins),0);
+ const pace=runKm>0?runMins/runKm:null,paceText=pace!==null?Math.floor(pace)+':'+String(Math.round((pace%1)*60)).padStart(2,'0')+' /km':'–';
+ $('analysisDistance').textContent=runKm.toFixed(1)+' km';$('analysisTime').textContent=Math.round(week.reduce((a,s)=>a+(Number(s.mins)||0),0))+' min';$('analysisPace').textContent=paceText;
+ $('cyclingDistance').textContent=rideKm.toFixed(1)+' km';$('cyclingSpeed').textContent=rideMins>0?(rideKm/(rideMins/60)).toFixed(1)+' km/t':'–';$('strengthCount').textContent=String(strengthWeek.length);
+ $('analysisLongest').textContent=runs.length?Math.max(...runs.map(s=>Number(s.km)||0)).toFixed(1)+' km':'–';
+ let analysis='Registrer løping, sykling eller styrke for å få en oppsummering av treningsuka.';
+ if(week.length){analysis='Siste 7 dager: '+runWeek.length+' løpeøkter ('+runKm.toFixed(1)+' km), '+rideWeek.length+' sykkeløkter ('+rideKm.toFixed(1)+' km) og '+strengthWeek.length+' styrkeøkter. Samlet treningstid: '+Math.round(week.reduce((a,s)=>a+(Number(s.mins)||0),0))+' minutter. ';if(runWeek.length)analysis+='Løpetempo i snitt: '+paceText+'. ';if(rideMins>0)analysis+='Snitthastighet på sykkel: '+(rideKm/(rideMins/60)).toFixed(1)+' km/t.'}
  $('analysisText').textContent=analysis;
- renderTrends(runs);renderWorkoutSelector();
+ renderTrends(runs,rides,strength);renderWorkoutSelector();
  const recent=week.length;const hard=week.filter(s=>(s.rpe||0)>=7).length;let msg='Registrer flere økter, så kan jeg oppsummere treningsuka di.';if(recent){msg='Du har registrert '+recent+' økter de siste sju dagene. ';if(hard>=3)msg+='Flere økter er merket som harde. Prioriter restitusjon og unngå å stable flere harde dager. ';else msg+='Hold de rolige øktene rolige, og legg inn restitusjon mellom krevende økter. ';if(week.some(s=>s.type==='Fotball'))msg+='Fotball teller også som belastning når du planlegger løpingen.'} $('advice').textContent=msg;
 }
 function showDrill(title,html){$('drillTitle').textContent=title;$('drillContent').innerHTML=html;$('drilldown').hidden=false;$('drilldown').scrollIntoView({behavior:'smooth',block:'nearest'})}
@@ -331,9 +323,9 @@ $('closeDrill').onclick=()=>{$('drilldown').hidden=true};
 function fmt(v,d=0){return v===null||v===undefined||v===''||!Number.isFinite(Number(v))?'–':Number(v).toFixed(d)}
 function paceFor(s){const k=Number(s.km),m=Number(s.mins);return k>0&&m>0?m/k:null}
 function trend(id,items,get,invert){const el=$(id),a=items.map(s=>({s,v:get(s)})).filter(x=>Number.isFinite(x.v)).sort((x,y)=>String(y.s.date).localeCompare(String(x.s.date))||Number(y.s.id)-Number(x.s.id)).slice(0,10);if(!el)return;if(!a.length){el.innerHTML='<span class="small">Ikke nok data ennå.</span>';return}const vs=a.map(x=>x.v),lo=Math.min(...vs),hi=Math.max(...vs),r=hi-lo||1;el.innerHTML=a.map(x=>'<div class="trend-bar interactive-chart-item" role="button" tabindex="0" data-session="'+esc(String(x.s.id))+'" aria-label="Vis økt '+esc(x.s.date)+'" title="'+esc(x.s.date)+' · '+fmt(x.v,1)+'"><i style="height:'+(12+(invert?(hi-x.v):(x.v-lo))/r*78)+'%"></i><span>'+esc(String(x.s.date).slice(5))+'</span></div>').join('');el.querySelectorAll('[data-session]').forEach(b=>{const open=()=>showWorkoutDetails(b.dataset.session);b.addEventListener('click',open);b.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}})})}
-function renderTrends(r){const a=[...r].sort((x,y)=>String(y.date).localeCompare(String(x.date))||Number(y.id)-Number(x.id));trend('paceTrend',a,paceFor,true);trend('hrTrend',a,s=>Number(s.hr)||null,false)}
+function renderTrends(r,ridesList=[],strengthList=[]){const sort=a=>[...a].sort((x,y)=>String(y.date).localeCompare(String(x.date))||Number(y.id)-Number(x.id));trend('paceTrend',sort(r),paceFor,true);trend('cyclingTrend',sort(ridesList),s=>Number(s.mins)>0&&Number(s.km)>0?Number(s.km)/(Number(s.mins)/60):null,false);trend('strengthTrend',sort(strengthList),s=>Number(s.sets)||Number(s.mins)||null,false);trend('hrTrend',sort([...r,...ridesList,...strengthList]),s=>Number(s.hr)||null,false)}
 function renderWorkoutSelector(){const e=$('workoutSelect'),old=e.value,a=[...sessions].sort((x,y)=>y.date.localeCompare(x.date));e.innerHTML=a.length?a.map(s=>'<option value="'+esc(String(s.id))+'">'+esc(s.date+' · '+s.type+(s.km?' · '+Number(s.km).toFixed(2)+' km':''))+'</option>').join(''):'<option value="">Ingen økter ennå</option>';if(a.some(s=>String(s.id)===old))e.value=old;e.onchange=renderWorkoutDetail;renderWorkoutDetail()}
-function renderWorkoutDetail(){const s=sessions.find(x=>String(x.id)===$('workoutSelect').value),e=$('workoutMetrics');if(!s){e.innerHTML='';$('workoutNotes').textContent='Ingen økt valgt.';return}const p=paceFor(s),pt=p===null?'–':Math.floor(p)+':'+String(Math.round((p%1)*60)%60).padStart(2,'0')+' /km';const f=[['Distanse',s.km?fmt(s.km,2)+' km':'–'],['Varighet',fmt(s.mins,1)+' min'],['Snittempo',pt],['Snittpuls',s.hr?fmt(s.hr)+' bpm':'–'],['Makspuls',s.maxHr?fmt(s.maxHr)+' bpm':'–'],['Stegfrekvens',s.cadence?fmt(s.cadence)+' spm':'–'],['Maks stegfrekvens',s.maxCadence?fmt(s.maxCadence)+' spm':'–'],['Steglengde',s.strideLength?fmt(s.strideLength,1)+' cm':'–'],['Bakkekontakttid',s.groundContactTime?fmt(s.groundContactTime,1)+' ms':'–'],['Vertikal bevegelse',s.verticalOscillation?fmt(s.verticalOscillation,1)+' cm':'–'],['Vertikalt forhold',s.verticalRatio?fmt(s.verticalRatio,1)+' %':'–'],['Løpskraft',s.avgPower?fmt(s.avgPower)+' W':'–'],['Høydemeter opp',s.elevationGain?fmt(s.elevationGain)+' m':'–'],['Kalorier',s.calories?fmt(s.calories)+' kcal':'–'],['Aerob treningseffekt',s.aerobicEffect?fmt(s.aerobicEffect,1):'–'],['Anaerob treningseffekt',s.anaerobicEffect?fmt(s.anaerobicEffect,1):'–'],['VO₂ maks',s.vo2Max?fmt(s.vo2Max,1):'–']];e.innerHTML=f.map(([k,v])=>'<div><div class="label">'+esc(k)+'</div><div class="detail-value">'+esc(v)+'</div></div>').join('');$('workoutNotes').textContent=(s.source==='samsung-health'?'Importert fra Samsung Health. ':'')+(s.notes||'Ingen notater.')+' Manglende målinger vises som «–».'}
+function renderWorkoutDetail(){const s=sessions.find(x=>String(x.id)===$('workoutSelect').value),e=$('workoutMetrics');if(!s){e.innerHTML='';$('workoutNotes').textContent='Ingen økt valgt.';return}const p=paceFor(s),pt=p===null?'–':Math.floor(p)+':'+String(Math.round((p%1)*60)%60).padStart(2,'0')+' /km';const f=[['Distanse',s.km?fmt(s.km,2)+' km':'–'],['Varighet',fmt(s.mins,1)+' min'],['Snittempo',s.type==='Løping'?pt:'–'],['Snitthastighet',s.type==='Sykling'&&s.km&&s.mins?fmt(s.km/(s.mins/60),1)+' km/t':'–'],['Snittpuls',s.hr?fmt(s.hr)+' bpm':'–'],['Makspuls',s.maxHr?fmt(s.maxHr)+' bpm':'–'],['Steg-/tråkkfrekvens',s.cadence?fmt(s.cadence)+' rpm/spm':'–'],['Snittkraft',s.avgPower?fmt(s.avgPower)+' W':'–'],['Øvelse',s.exercise||'–'],['Sett',s.sets?fmt(s.sets):'–'],['Repetisjoner per sett',s.reps?fmt(s.reps):'–'],['Belastning',s.load?fmt(s.load,1)+' kg':'–'],['Steglengde',s.strideLength?fmt(s.strideLength,1)+' cm':'–'],['Bakkekontakttid',s.groundContactTime?fmt(s.groundContactTime,1)+' ms':'–'],['Vertikal bevegelse',s.verticalOscillation?fmt(s.verticalOscillation,1)+' cm':'–'],['Vertikalt forhold',s.verticalRatio?fmt(s.verticalRatio,1)+' %':'–'],['Løps-/sykkelkraft',s.avgPower?fmt(s.avgPower)+' W':'–'],['Høydemeter opp',s.elevationGain?fmt(s.elevationGain)+' m':'–'],['Kalorier',s.calories?fmt(s.calories)+' kcal':'–'],['Aerob treningseffekt',s.aerobicEffect?fmt(s.aerobicEffect,1):'–'],['Anaerob treningseffekt',s.anaerobicEffect?fmt(s.anaerobicEffect,1):'–'],['VO₂ maks',s.vo2Max?fmt(s.vo2Max,1):'–']];e.innerHTML=f.map(([k,v])=>'<div><div class="label">'+esc(k)+'</div><div class="detail-value">'+esc(v)+'</div></div>').join('');$('workoutNotes').textContent=(s.source==='samsung-health'?'Importert fra Samsung Health. ':'')+(s.notes||'Ingen notater.')+' Manglende målinger vises som «–».'}
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 $('export').onclick=()=>download('runcoach-data.json',JSON.stringify(sessions,null,2),'application/json');
 function download(name,data,type){const a=document.createElement('a');const u=URL.createObjectURL(new Blob([data],{type}));a.href=u;a.download=name;a.click();URL.revokeObjectURL(u)}
@@ -406,7 +398,7 @@ function normalizeWorkout(x){
  const calories=numericValue(x,['calorie','calories','calories_burned']);
  const elevationGain=numericValue(x,['altitude_gain','elevation_gain','total_ascent']);
  const vo2Max=numericValue(x,['vo2_max','vo2max']);
- const type=/run|running|løp|jog/i.test(activity)?'Løping':/walk|walking|gåtur/i.test(activity)?'Gåtur':/cycl|bik|sykkel/i.test(activity)?'Sykling':/football|soccer|fotball/i.test(activity)?'Fotball':activity;
+ const type=/run|running|løp|jog/i.test(activity)?'Løping':/walk|walking|gåtur/i.test(activity)?'Gåtur':/cycl|bik|sykkel/i.test(activity)?'Sykling':/football|soccer|fotball/i.test(activity)?'Fotball':/strength|weight|gym|styrke|resistance/i.test(activity)?'Styrke':activity;
  const sourceId=pick(x,['datauuid','data_uuid','uuid','id']);
  return {id:Date.now()+Math.random(),sourceId:sourceId?String(sourceId):null,type,date:dateValue(start),km,mins:Math.round(mins*10)/10,hr,maxHr,cadence,maxCadence,avgPower,calories,elevationGain,vo2Max,source:'samsung-health',notes:'Importert fra Samsung Health'};
 }
