@@ -35,6 +35,17 @@
  <section class="card"><div class="section-head"><h2>Ukentlig aktivitet</h2><span class="small">Siste 7 dager</span></div><div class="chart" id="chart"></div></section>
  <section class="card"><div class="section-head"><h2>Coachens vurdering</h2><span class="tag">Regelbasert</span></div><div id="advice" class="advice">Legg inn noen treningsøkter for å få en vurdering av treningsmengden.</div><p class="small" style="margin-top:14px">Forslagene er veiledende og basert på øktene du registrerer. De erstatter ikke trener eller medisinsk vurdering.</p></section>
 </div>
+<div class="section card">
+ <div class="section-head"><h2>Automatisk treningsanalyse</h2><span class="tag">Oppdateres ved synk</span></div>
+ <div class="grid">
+  <div><div class="label">Løpedistanse · 7 dager</div><div class="metric" id="analysisDistance">0 km</div></div>
+  <div><div class="label">Løpetid · 7 dager</div><div class="metric" id="analysisTime">0 min</div></div>
+  <div><div class="label">Gjennomsnittstempo</div><div class="metric" id="analysisPace">–</div></div>
+  <div><div class="label">Lengste løpetur</div><div class="metric" id="analysisLongest">–</div></div>
+ </div>
+ <p class="advice" id="analysisText">Legg inn eller synkroniser løpeøkter for å få en analyse.</p>
+ <p class="small">Analysen oppsummerer registrerte data. Den er ikke en medisinsk vurdering eller en erstatning for trener.</p>
+</div>
 <div class="section two">
  <section class="card"><div class="section-head"><h2>Siste økter</h2><button class="secondary" id="export">Eksporter data</button></div><div id="list" class="empty">Ingen økter registrert ennå.</div></section>
  <section class="card" id="formCard"><div class="section-head"><h2>Registrer treningsøkt</h2></div>
@@ -191,6 +202,28 @@ function render(){
  });
  const days=Array.from({length:7},(_,i)=>{let d=new Date();d.setDate(d.getDate()-6+i);return d});const vals=days.map(d=>sessions.filter(s=>s.date===iso(d)).reduce((a,s)=>a+s.mins,0));const max=Math.max(30,...vals);
  $('chart').innerHTML=days.map((d,i)=>'<div class="colbar"><i style="height:'+Math.max(3,vals[i]/max*100)+'%"></i><span>'+['S','M','T','O','T','F','L'][d.getDay()]+'</span></div>').join('');
+ const runWeek=week.filter(s=>s.type==='Løping'&&Number(s.km)>0&&Number(s.mins)>0);
+ const runKm=runWeek.reduce((a,s)=>a+Number(s.km),0);
+ const runMins=runWeek.reduce((a,s)=>a+Number(s.mins),0);
+ const pace=runKm>0?runMins/runKm:null;
+ const paceText=pace!==null?Math.floor(pace)+':'+String(Math.round((pace%1)*60)).padStart(2,'0')+' /km':'–';
+ const longest=runs.reduce((best,s)=>Number(s.km)>Number(best?.km||0)?s:best,null);
+ $('analysisDistance').textContent=runKm.toFixed(1)+' km';
+ $('analysisTime').textContent=Math.round(runMins)+' min';
+ $('analysisPace').textContent=paceText;
+ $('analysisLongest').textContent=longest?Number(longest.km).toFixed(1)+' km':'–';
+ let analysis='Ingen løpeøkter med både distanse og varighet er registrert de siste sju dagene.';
+ if(runWeek.length){
+  analysis='Du har '+runWeek.length+' løpeøkter siste sju dager, totalt '+runKm.toFixed(1)+' km. ';
+  if(runWeek.length>1)analysis+='Snittempoet for disse øktene er '+paceText+'. ';
+  const prevStart=new Date(since);prevStart.setDate(prevStart.getDate()-7);
+  const prevEnd=new Date(since);prevEnd.setDate(prevEnd.getDate()-1);
+  const prevRuns=sessions.filter(s=>s.type==='Løping'&&s.date>=iso(prevStart)&&s.date<=iso(prevEnd)&&Number(s.km)>0);
+  const prevKm=prevRuns.reduce((a,s)=>a+Number(s.km),0);
+  if(prevRuns.length)analysis+='Uken før var løpedistansen '+prevKm.toFixed(1)+' km ('+(runKm-prevKm>=0?'+':'')+(runKm-prevKm).toFixed(1)+' km sammenlignet). ';
+  if(runWeek.some(s=>s.source==='garmin'))analysis+='Garmin-data er inkludert i oppsummeringen.';
+ }
+ $('analysisText').textContent=analysis;
  const recent=week.length;const hard=week.filter(s=>(s.rpe||0)>=7).length;let msg='Registrer flere økter, så kan jeg oppsummere treningsuka di.';if(recent){msg='Du har registrert '+recent+' økter de siste sju dagene. ';if(hard>=3)msg+='Flere økter er merket som harde. Prioriter restitusjon og unngå å stable flere harde dager. ';else msg+='Hold de rolige øktene rolige, og legg inn restitusjon mellom krevende økter. ';if(week.some(s=>s.type==='Fotball'))msg+='Fotball teller også som belastning når du planlegger løpingen.'} $('advice').textContent=msg;
 }
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
