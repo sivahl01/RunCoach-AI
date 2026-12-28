@@ -21,7 +21,7 @@ body{background:var(--bg);font-size:14px}header{padding:17px max(16px,calc((100%
 @media(max-width:760px){header{padding:15px 14px}.wrap{padding:14px 12px 36px}.nav-panel{justify-content:flex-start}.nav-panel a{font-size:12px;padding:9px 11px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.two{grid-template-columns:1fr}.card{padding:13px}.section{margin-top:13px}.metric{font-size:23px}.detail-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.top{flex-direction:row;align-items:center}.top h2{font-size:19px}}
 @media(max-width:380px){.formgrid{grid-template-columns:1fr}.nav-panel a{padding:8px 9px}}
 
-.app-page{display:none}.app-page.active{display:block}
+.chat-log{display:flex;flex-direction:column;gap:10px;min-height:220px;max-height:52vh;overflow-y:auto;padding:12px;background:#0c1625;border:1px solid var(--line);border-radius:12px}.chat-message{max-width:88%;padding:11px 13px;border-radius:13px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}.chat-message.coach{align-self:flex-start;background:#1a2a40;border:1px solid #2a3b54}.chat-message.user{align-self:flex-end;background:#18392f;border:1px solid #285744}.chat-compose{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:10px}.chat-compose textarea{width:100%;min-height:48px;max-height:130px;resize:vertical;background:#0c1625;border:1px solid var(--line);border-radius:10px;padding:11px;color:var(--text);font:inherit}.chat-status{font-size:12px;color:var(--muted);margin-top:9px}.chat-prompts{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}.chat-prompts button{font-size:11px;padding:8px 10px}\n.app-page{display:none}.app-page.active{display:block}
 .nav-button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:transparent;color:var(--muted);border:0;border-radius:10px;padding:7px 5px;font-size:18px;min-width:0}
 .nav-button span{font-size:10px;font-weight:650}.nav-button.active{background:#18392f;color:var(--green)}.nav-button:hover{filter:none;background:var(--panel2);color:var(--text)}
 @media(max-width:760px){.app-nav{position:fixed;top:auto;bottom:0;left:0;right:0;padding:7px 8px calc(7px + env(safe-area-inset-bottom));background:rgba(11,18,32,.98);border-top:1px solid var(--line);border-bottom:0;box-shadow:0 -8px 24px rgba(0,0,0,.25)}.nav-panel{gap:3px}.nav-button{padding:6px 2px}.wrap{padding-bottom:calc(90px + env(safe-area-inset-bottom))}header{padding-bottom:12px}}
@@ -33,7 +33,7 @@ body{background:var(--bg);font-size:14px}header{padding:17px max(16px,calc((100%
 </head>
 <body>
 <header><div class="brand"><h1>RunCoach <span>AI</span></h1><div class="sub">Treningsoversikt · analyse · progresjon</div></div><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><button id="installAppBtn" class="secondary" type="button" hidden>Installer app</button><div class="tag">BETA · GRATIS</div></div></header>
-<nav class="app-nav" aria-label="Hovedmeny"><div class="nav-panel" id="navPanel"><button type="button" data-go="home" class="nav-button active">⌂<span>Hjem</span></button><button type="button" data-go="analysis" class="nav-button">▥<span>Analyse</span></button><button type="button" data-go="workouts" class="nav-button">≡<span>Økter</span></button><button type="button" data-go="register" class="nav-button">＋<span>Registrer</span></button><button type="button" data-go="planner" class="nav-button">◷<span>Plan</span></button><button type="button" data-go="profile" class="nav-button">○<span>Profil</span></button></div></nav>
+<nav class="app-nav" aria-label="Hovedmeny"><div class="nav-panel" id="navPanel"><button type="button" data-go="home" class="nav-button active">⌂<span>Hjem</span></button><button type="button" data-go="analysis" class="nav-button">▥<span>Analyse</span></button><button type="button" data-go="workouts" class="nav-button">≡<span>Økter</span></button><button type="button" data-go="register" class="nav-button">＋<span>Registrer</span></button><button type="button" data-go="planner" class="nav-button">◷<span>Plan</span></button><button type="button" data-go="coach" class="nav-button">✦<span>AI-coach</span></button><button type="button" data-go="profile" class="nav-button">○<span>Profil</span></button></div></nav>
 <main class="wrap">
 <div class="app-page active" data-page="home">
 <div class="top" id="dashboard"><div><h2>Treningsdashbord</h2><div class="date" id="today"></div></div><button id="addTop">+ Registrer økt</button></div>
@@ -148,6 +148,20 @@ body{background:var(--bg);font-size:14px}header{padding:17px max(16px,calc((100%
  <div class="section-head"><h2>Forslag til treningsuke</h2><span class="small">Oppdateres når du lager plan</span></div>
  <div id="planOutput" class="plan-output"><div class="empty">Ukeplanen vises her.</div></div>
  <p class="small" style="margin-top:12px">Dette er generelle forslag, ikke en fasit. Hold rolige økter i pratetempo, ha minst én rolig dag mellom krevende økter, og juster ned ved slitenhet, smerter eller sykdom. Ikke prøv å ta igjen økter du har mistet.</p>
+</section>
+</div>
+<div class="app-page" data-page="coach">
+<section class="card section">
+ <div class="section-head"><h2>AI-coach chat</h2><span class="tag">Under oppsett</span></div>
+ <p class="small">Her skal du kunne chatte med RunCoach om løping, sykling, styrke og fotball. AI-tjenesten er ikke koblet til ennå.</p>
+ <div class="chat-prompts">
+  <button type="button" class="secondary" data-chat-prompt="Analyser treningen min den siste uken.">Analyser siste uke</button>
+  <button type="button" class="secondary" data-chat-prompt="Hjelp meg å planlegge neste uke med fotball og løping.">Planlegg neste uke</button>
+  <button type="button" class="secondary" data-chat-prompt="Hvordan bør jeg balansere trening og restitusjon?">Trening og hvile</button>
+ </div>
+ <div class="chat-log" id="coachChatLog" aria-live="polite"><div class="chat-message coach">Hei! Jeg er RunCoach. Chatten er klargjort, men jeg kan ikke gi AI-svar før en AI-tjeneste er koblet til.</div></div>
+ <form id="coachChatForm" class="chat-compose"><textarea id="coachChatInput" maxlength="1200" placeholder="Skriv til RunCoach..." aria-label="Melding til RunCoach"></textarea><button type="submit">Send</button></form>
+ <div class="chat-status" id="coachChatStatus">AI-tilkobling mangler. Meldinger blir ikke sendt til noen ekstern tjeneste.</div>
 </section>
 </div>
 <div class="app-page" data-page="profile">
@@ -538,6 +552,14 @@ $('planOutput').addEventListener('click',e=>{
 $('goalForm').addEventListener('submit',buildGoalPlan);
 $('clearGoal').onclick=()=>{localStorage.removeItem(goalKey);$('goalForm').reset();$('goalDays').value='3';$('goalSummary').textContent='Fyll inn målet ditt for å lage en ukeplan.';$('planOutput').innerHTML='<div class="empty">Ukeplanen vises her.</div>'};
 try{const g=JSON.parse(localStorage.getItem(goalKey)||'null');if(g){$('goalDistance').value=g.distance;$('goalMinutes').value=Math.floor(g.target/60);$('goalSeconds').value=g.target%60;$('goalDays').value=g.count;$('currentDistance').value=g.currentDistance||'';$('currentMinutes').value=g.currentTime?Math.floor(g.currentTime/60):'';$('currentSeconds').value=g.currentTime?g.currentTime%60:0;document.querySelectorAll('input[name="runDay"]').forEach(x=>x.checked=(g.runDays||g.days||[]).includes(x.value));document.querySelectorAll('input[name="footballDay"]').forEach(x=>x.checked=(g.footballDays||[]).includes(x.value));$('goalForm').requestSubmit()}}catch(err){console.warn('Kunne ikke hente lagret mål',err)}
+const coachChatForm=$('coachChatForm');
+if(coachChatForm){
+ const log=$('coachChatLog'),input=$('coachChatInput');
+ function addCoachMessage(text,role){const node=document.createElement('div');node.className='chat-message '+role;node.textContent=text;log.appendChild(node);log.scrollTop=log.scrollHeight;}
+ function submitCoachMessage(message){const value=String(message||'').trim();if(!value)return;addCoachMessage(value,'user');input.value='';addCoachMessage('AI-coachen er ikke aktiv ennå. Chattegrensesnittet er på plass, men vi må koble til en AI-tjeneste før jeg kan svare på meldinger. Ingen melding er sendt videre.','coach');}
+ coachChatForm.addEventListener('submit',e=>{e.preventDefault();submitCoachMessage(input.value)});
+ document.querySelectorAll('[data-chat-prompt]').forEach(b=>b.addEventListener('click',()=>{input.value=b.dataset.chatPrompt;input.focus()}));
+}
 function showPage(name){document.querySelectorAll('.app-page').forEach(p=>p.classList.toggle('active',p.dataset.page===name));document.querySelectorAll('[data-go]').forEach(b=>b.classList.toggle('active',b.dataset.go===name));window.scrollTo({top:0,behavior:'instant'});}
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.go)));
 render();
