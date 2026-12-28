@@ -39,7 +39,7 @@ body{background:var(--bg);font-size:14px}header{padding:17px max(16px,calc((100%
 <div class="top" id="dashboard"><div><h2>Treningsdashbord</h2><div class="date" id="today"></div></div><button id="addTop">+ Registrer økt</button></div>
 <div class="grid" id="overview">
  <div class="card"><div class="label">Økter totalt</div><div class="metric" id="total">0</div><div class="small">Registrerte treningsøkter</div></div>
- <div class="card"><div class="label">Distanse totalt</div><div class="metric" id="distance">0 <span class="unit">km</span></div><div class="small">Summen av løpeøktene</div></div>
+ <div class="card"><div class="label">Løping + sykling</div><div class="metric" id="distance">0 <span class="unit">km</span></div><div class="small">Summen av løpeøktene</div></div>
  <div class="card"><div class="label">Tid totalt</div><div class="metric" id="hours">0 <span class="unit">timer</span></div><div class="small">Alle registrerte økter</div></div>
  <div class="card"><div class="label">Siste 7 dager</div><div class="metric" id="week">0</div><div class="small">Økter denne uken</div></div>
 </div>
@@ -56,6 +56,7 @@ body{background:var(--bg);font-size:14px}header{padding:17px max(16px,calc((100%
   <div><div class="label">Løping · snittempo</div><div class="metric" id="analysisPace">–</div></div>
   <div><div class="label">Sykling · distanse siste 7 dager</div><div class="metric" id="cyclingDistance">0 km</div></div>
   <div><div class="label">Sykling · snitthastighet</div><div class="metric" id="cyclingSpeed">–</div></div>
+  <div><div class="label">Lengste løpetur</div><div class="metric" id="analysisLongest">–</div></div>
   <div><div class="label">Styrkeøkter · siste 7 dager</div><div class="metric" id="strengthCount">0</div></div>
   <div><div class="label">Treningstid · siste 7 dager</div><div class="metric" id="analysisTime">0 min</div></div>
  </div>
