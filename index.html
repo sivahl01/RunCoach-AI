@@ -92,6 +92,18 @@ html{scroll-behavior:smooth;scroll-padding-top:150px}
 </main>
 
 <script type="module">
+const menuToggle=document.getElementById('menuToggle');
+const navPanel=document.getElementById('navPanel');
+if(menuToggle&&navPanel){
+ menuToggle.addEventListener('click',()=>{
+  const open=navPanel.classList.toggle('open');
+  menuToggle.setAttribute('aria-expanded',String(open));
+ });
+ navPanel.querySelectorAll('a').forEach(link=>link.addEventListener('click',()=>{
+  navPanel.classList.remove('open');
+  menuToggle.setAttribute('aria-expanded','false');
+ }));
+}
 const $=id=>document.getElementById(id);
 $("googleLoginBtn").onclick=()=>{$("authMessage").textContent="Knappen reagerer, men Firebase er ikke ferdig startet. Status: "+$("authState").textContent;};
 let initializeApp, getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged, getFirestore, collection, doc, getDocs, setDoc, deleteDoc;
