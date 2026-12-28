@@ -93,8 +93,8 @@ body{background:var(--bg);font-size:14px}header{padding:17px max(16px,calc((100%
  <div class="formgrid"><div><label for="hr">Snittpuls (valgfritt)</label><input id="hr" type="number" min="40" max="230" placeholder="F.eks. 155"></div><div><label for="rpe">Opplevd belastning (1–10)</label><select id="rpe"><option value="">Ikke oppgitt</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select></div></div>
  <div class="formgrid" id="enduranceFields"><div><label for="cadenceInput">Stegfrekvens / tråkkfrekvens (valgfritt)</label><input id="cadenceInput" type="number" min="0" max="300" placeholder="spm"></div><div><label for="powerInput">Snittkraft (watt, valgfritt)</label><input id="powerInput" type="number" min="0" placeholder="W"></div></div>
  <label for="notes">Notat</label><input id="notes" maxlength="180" placeholder="Hvordan føltes økta?">
- <div class="actions"><button type="submit">Lagre økt</button><button type="button" class="secondary" id="import">Importer fra Samsung Health</button><input id="file" type="file" accept=".zip,.csv,.json,.gpx,.tcx,.fit" class="hidden"></div>
- </form><div class="notice">Slik importerer du: Eksporter treningsdata fra Samsung Health. Velg ZIP-filen her, eller pakk den ut og velg trenings-CSV-filen. Nettleseren kan ikke hente Health Connect-data direkte.</div>
+ <div class="actions"><button type="submit">Lagre økt</button><button type="button" class="secondary" id="import">Importer fra Garmin / Samsung Health</button><input id="file" type="file" accept=".zip,.csv,.json,.gpx,.tcx,.fit" class="hidden"></div>
+ </form><div class="notice">Slik importerer du: Garmin Connect: velg Eksporter original for aktiviteten (.FIT), eller importer en ZIP med FIT/TCX/GPX-filer. Samsung Health: velg eksportert ZIP eller trenings-CSV. Nettleseren synkroniserer ikke Garmin-kontoen automatisk.</div>
  </section>
 </div>
 </div>
