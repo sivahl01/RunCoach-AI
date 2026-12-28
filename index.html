@@ -256,45 +256,78 @@ $('export').onclick=()=>download('runcoach-data.json',JSON.stringify(sessions,nu
 function download(name,data,type){const a=document.createElement('a');const u=URL.createObjectURL(new Blob([data],{type}));a.href=u;a.download=name;a.click();URL.revokeObjectURL(u)}
 $('import').onclick=()=>$('file').click();
 function csvRows(text){
- const rows=[];let row=[],field='',quoted=false;
- for(let i=0;i<text.length;i++){const ch=text[i],next=text[i+1];
-  if(ch==='"'&&quoted&&next==='"'){field+='"';i++}
-  else if(ch==='"')quoted=!quoted;
-  else if(ch===','&&!quoted){row.push(field);field=''}
-  else if((ch==='\n'||ch==='\r')&&!quoted){if(ch==='\r'&&next==='\n')i++;row.push(field);if(row.some(v=>v.trim()))rows.push(row);row=[];field=''}
-  else field+=ch;
+ const lines=String(text||'').replace(/^\\uFEFF/,'').split(/\\r?\\n/);
+ if(!lines.length)return [];
+ const delimiter=[',',';','\\t'].map(d=>({d,n:(lines.find(x=>x.trim()&&!x.trim().startsWith('#'))||'').split(d).length})).sort((a,b)=>b.n-a.n)[0].d;
+ function splitLine(line){
+  const out=[];let field='',quoted=false;
+  for(let i=0;i<line.length;i++){const ch=line[i],next=line[i+1];
+   if(ch==='"'&&quoted&&next==='"'){field+='"';i++}
+   else if(ch==='"')quoted=!quoted;
+   else if(ch===delimiter&&!quoted){out.push(field);field=''}
+   else field+=ch;
+  }out.push(field);return out;
  }
- if(field||row.length){row.push(field);rows.push(row)}
- if(!rows.length)return [];
- const headers=rows.shift().map(h=>h.trim().toLowerCase().replace(/^\uFEFF/,'').replace(/[\s-]+/g,'_'));
- return rows.map(values=>{const o={};headers.forEach((h,i)=>o[h]=(values[i]||'').trim());return o});
+ let headerIndex=-1,headers=[];
+ for(let i=0;i<Math.min(lines.length,12);i++){
+  const candidate=splitLine(lines[i]).map(h=>h.trim().toLowerCase().replace(/^\\uFEFF/,'').replace(/[.\\s-]+/g,'_'));
+  if(candidate.some(h=>h.endsWith('start_time'))&&(candidate.some(h=>h.endsWith('duration'))||candidate.some(h=>h.endsWith('exercise_type'))||candidate.some(h=>h.endsWith('datauuid')))){headerIndex=i;headers=candidate;break}
+ }
+ if(headerIndex<0)return [];
+ const rows=[];
+ for(const line of lines.slice(headerIndex+1)){if(!line.trim())continue;const values=splitLine(line);const o={};headers.forEach((h,i)=>o[h]=(values[i]||'').trim());if(Object.values(o).some(v=>v!==''))rows.push(o)}
+ return rows;
 }
-function pick(o,names){for(const n of names){const key=Object.keys(o).find(k=>k===n||k.endsWith('_'+n));if(key&&o[key]!==''&&o[key]!=null)return o[key]}return null}
+function pick(o,names){
+ if(!o||typeof o!=='object')return null;
+ const keys=Object.keys(o);
+ for(const n of names){
+  const target=n.toLowerCase().replace(/[.\\s-]+/g,'_');
+  const key=keys.find(k=>k.toLowerCase()===target||k.toLowerCase().endsWith('_'+target));
+  if(key&&o[key]!==''&&o[key]!=null)return o[key];
+ }
+ return null;
+}
 function dateValue(v){
- if(v==null)return today();
- const n=Number(v);
- if(/^\d{10,13}$/.test(String(v).trim()))return iso(new Date(n<1e12?n*1000:n));
- const d=new Date(v);return Number.isNaN(d.getTime())?String(v).slice(0,10):iso(d);
+ if(v==null||v==='')return null;
+ const s=String(v).trim();
+ if(/^\\d{10,13}$/.test(s)){const n=Number(s);const d=new Date(n<1e12?n*1000:n);return Number.isNaN(d.getTime())?null:iso(d)}
+ const d=new Date(s);
+ return Number.isNaN(d.getTime())?null:iso(d);
 }
 function durationMinutes(v){
- if(v==null)return 0;const n=Number(String(v).replace(',','.'));if(!Number.isFinite(n))return 0;
- if(n>86400)return n/60000;
- if(n>3600)return n/60;
- return n>0?n/60:0;
+ if(v==null||v==='')return 0;
+ const n=Number(String(v).replace(',','.'));if(!Number.isFinite(n)||n<=0)return 0;
+ // Samsung Health exports duration in milliseconds; other formats may use seconds or minutes.
+ if(n>=86400000)return n/60000;
+ if(n>=3600000)return n/60000;
+ if(n>=86400)return n/60;
+ if(n>=3600)return n/60;
+ return n;
+}
+function numericValue(o,names){
+ const v=pick(o,names);if(v==null)return null;
+ const n=Number(String(v).replace(',','.'));return Number.isFinite(n)?n:null;
 }
 function normalizeWorkout(x){
- const activity=String(pick(x,['type','activity','exercise_type','exercise_name','name'])||'Løping');
- const distRaw=Number(String(pick(x,['km','distance_km','distance','total_distance'])||0).replace(',','.'));
- const km=Number.isFinite(distRaw)?(distRaw>1000?distRaw/1000:distRaw):0;
- let mins=Number(String(pick(x,['mins','duration_min','duration_minutes','duration','exercise_duration'])||0).replace(',','.'));
- if(pick(x,['duration','exercise_duration'])!=null)mins=durationMinutes(pick(x,['duration','exercise_duration']));
- const start=pick(x,['date','start_date','start_time','start_time_local','create_time']);
+ const activity=String(pick(x,['exercise_type','type','activity','exercise_name','name'])||'Løping');
+ const rawDistance=numericValue(x,['distance','total_distance','distance_km','total_distance_km','distance_meters']);
+ const km=rawDistance==null?0:(/km/i.test(String(pick(x,['distance_unit','unit'])||''))?rawDistance:(rawDistance>1000?rawDistance/1000:rawDistance));
+ let mins=durationMinutes(pick(x,['duration','exercise_duration','duration_ms','duration_seconds','duration_minutes','mins']));
+ const start=pick(x,['start_time','start_time_local','start_date','date','create_time','start_time_utc']);
  const end=pick(x,['end_time','end_date']);
- if(!mins&&start&&end){const diff=(new Date(end)-new Date(start))/60000;if(diff>0&&diff<2000)mins=diff}
- const hr=Number(String(pick(x,['hr','avg_hr','mean_heart_rate','average_heart_rate','heart_rate'])||'').replace(',','.'))||null;
- const maxHr=Number(String(pick(x,['max_hr','maximum_heart_rate'])||'').replace(',','.'))||null;
+ if(!mins&&start&&end){const a=new Date(start).getTime(),b=new Date(end).getTime();if(Number.isFinite(a)&&Number.isFinite(b)&&b>a&&b-a<7200000)mins=(b-a)/60000}
+ const hr=numericValue(x,['mean_heart_rate','average_heart_rate','avg_hr','heart_rate','hr']);
+ const maxHr=numericValue(x,['max_heart_rate','maximum_heart_rate','max_hr']);
+ const cadence=numericValue(x,['average_cadence','avg_cadence','cadence','step_frequency']);
+ const maxCadence=numericValue(x,['max_cadence','maximum_cadence']);
+ const avgPower=numericValue(x,['average_power','avg_power','power']);
+ const calories=numericValue(x,['calorie','calories','calories_burned']);
+ const elevationGain=numericValue(x,['altitude_gain','elevation_gain','total_ascent']);
+ const vo2Max=numericValue(x,['vo2_max','vo2max']);
  const type=/run|running|løp|jog/i.test(activity)?'Løping':/walk|walking|gåtur/i.test(activity)?'Gåtur':/cycl|bik|sykkel/i.test(activity)?'Sykling':/football|soccer|fotball/i.test(activity)?'Fotball':activity;
- return {id:Date.now()+Math.random(),type,date:dateValue(start),km,mins:Math.round(mins*10)/10,hr,maxHr,source:'samsung-health',notes:'Importert fra Samsung Health'};
+ const sourceId=pick(x,['datauuid','data_uuid','uuid','id']);
+ return {id:Date.now()+Math.random(),sourceId:sourceId?String(sourceId):null,type,date:dateValue(start),km,mins:Math.round(mins*10)/10,hr,maxHr,cadence,maxCadence,avgPower,calories,elevationGain,vo2Max,source:'samsung-health',notes:'Importert fra Samsung Health'};
 }
 function parseGpx(text){
  const xml=new DOMParser().parseFromString(text,'application/xml');if(xml.querySelector('parsererror'))throw Error('Ugyldig GPX-fil');
@@ -318,18 +351,27 @@ async function parseImportFile(file){
  if(name.endsWith('.zip')){
   const JSZip=(await import('https://cdn.jsdelivr.net/npm/jszip@3.10.1/+esm')).default;
   const zip=await JSZip.loadAsync(file);let all=[];
-  const files=Object.values(zip.files).filter(f=>!f.dir&&/\.csv$/i.test(f.name)&&/exercise|workout|activity/i.test(f.name));
-  if(!files.length)throw Error('Fant ingen trenings-CSV i ZIP-filen. Pakk ut Samsung Health-eksporten og velg treningsfilen manuelt.');
-  for(const z of files){const parsed=csvRows(await z.async('text'));all.push(...parsed.map(normalizeWorkout))}
+  const files=Object.values(zip.files).filter(f=>!f.dir&&/\\.csv$/i.test(f.name)&&/com\\.samsung\\.(shealth|health)\\.exercise\\./i.test(f.name));
+  if(!files.length)throw Error('Fant ingen Samsung Health treningsfil. ZIP-en må inneholde en fil som heter com.samsung.shealth.exercise…csv eller com.samsung.health.exercise…csv.');
+  for(const z of files){
+   const rows=csvRows(await z.async('text'));
+   all.push(...rows.map(normalizeWorkout));
+  }
   return all;
  }
  const text=await file.text();
- if(name.endsWith('.json')){const parsed=JSON.parse(text);const arr=Array.isArray(parsed)?parsed:(parsed.data||parsed.activities||parsed.exercise||[]);if(!Array.isArray(arr))throw Error('Fant ingen øktliste i JSON-filen');return arr.map(normalizeWorkout)}
+ if(name.endsWith('.json')){
+  const parsed=JSON.parse(text);
+  const arr=Array.isArray(parsed)?parsed:(parsed.data||parsed.activities||parsed.exercise||parsed.records||[]);
+  if(!Array.isArray(arr))throw Error('Fant ingen øktliste i JSON-filen');
+  return arr.map(normalizeWorkout);
+ }
  if(name.endsWith('.gpx'))return parseGpx(text).map(normalizeWorkout);
  if(name.endsWith('.tcx'))return parseTcx(text).map(normalizeWorkout);
  if(name.endsWith('.csv'))return csvRows(text).map(normalizeWorkout);
- throw Error('Filtypen støttes ikke. Velg ZIP, CSV, JSON, GPX eller TCX.');
+ throw Error('Filtypen støttes ikke. Velg Samsung Health ZIP/CSV/JSON eller GPX/TCX.');
 }
+
 $('file').onchange=async e=>{
  const f=e.target.files[0];if(!f)return;
  try{
