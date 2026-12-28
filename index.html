@@ -29,6 +29,108 @@ body{background:var(--bg);font-size:14px}header{padding:17px max(16px,calc((100%
 .interactive-chart-item{cursor:pointer;transition:filter .15s,transform .15s}.interactive-chart-item:focus,.interactive-chart-item:hover{filter:brightness(1.35);transform:translateY(-2px);outline:2px solid var(--green);outline-offset:3px;border-radius:7px}.drilldown{margin-top:14px;border:1px solid var(--line);background:#0e1929;border-radius:13px;padding:15px}.drilldown h3{font-size:15px;margin:0 0 8px}.drilldown-row{padding:9px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px}.drilldown-row:last-child{border:0}.metric-click{cursor:pointer}.metric-click:focus{outline:2px solid var(--green);outline-offset:3px;border-radius:10px}
 
 .day-picks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}.day-picks label{display:flex;align-items:center;gap:7px;margin:0;padding:9px;background:#0c1625;border:1px solid var(--line);border-radius:9px}.day-picks input{width:auto;accent-color:var(--green)}.plan-day{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}.plan-day:last-child{border:0}.plan-day strong{color:var(--green)}.plan-day-main{flex:1;min-width:0}.plan-day-main>div{margin-top:4px}.plan-output{margin-top:8px}.garmin-copy{flex:0 0 auto;white-space:nowrap;font-size:11px;padding:9px 10px}.workout{align-items:center;gap:12px;padding:13px 10px;margin:7px 0;border:1px solid var(--line);border-radius:12px;background:#0e1929}.workout-info{flex:1;min-width:0;cursor:pointer;border-radius:8px;padding:2px}.workout-info:focus{outline:2px solid var(--green);outline-offset:3px}.workout-title{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.workout-date{font-size:12px;color:var(--muted);margin-top:4px}.workout-stats{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}.workout-stat{font-size:11px;color:#d6e4f6;background:#1a2a40;border:1px solid #2a3b54;padding:4px 7px;border-radius:7px}.latest-tag{font-size:10px;color:#082016;background:var(--green);padding:3px 7px;border-radius:20px;font-weight:750}.trend-caption{font-size:11px;color:var(--muted);margin:0 0 4px}
+
+/* RunCoach AI visual refresh — December 2026 */
+:root{
+ --bg:#080f19;--panel:#111d2b;--panel2:#192a3c;--line:#26394d;
+ --text:#f2f7fb;--muted:#9aafc1;--green:#70e3ae;--blue:#82c4ff;--orange:#ffc27d;
+}
+html{background:var(--bg)}
+body{
+ background:radial-gradient(ellipse at 50% -15%,rgba(52,112,91,.18),transparent 42%),var(--bg);
+ color:var(--text);letter-spacing:.005em;
+}
+header{
+ position:relative;background:rgba(12,23,35,.94);
+ border-bottom:1px solid rgba(112,227,174,.15);
+ box-shadow:0 8px 30px rgba(0,0,0,.14);
+}
+header h1{font-size:24px;font-weight:800;letter-spacing:-1px}
+header h1 span{color:var(--green)}
+header .sub{letter-spacing:.02em}
+.wrap{max-width:1040px;padding-top:24px}
+.top{margin-bottom:18px}
+.top h2{font-size:23px;font-weight:760;letter-spacing:-.65px}
+.card{
+ background:linear-gradient(145deg,rgba(20,34,50,.98),rgba(14,25,39,.98));
+ border:1px solid rgba(139,170,194,.15);
+ border-radius:18px;padding:18px;
+ box-shadow:0 8px 26px rgba(0,0,0,.13);
+ transition:border-color .18s ease,transform .18s ease;
+}
+.card:hover{border-color:rgba(112,227,174,.28)}
+.section{margin-top:20px}
+.section-head{margin-bottom:14px}
+.section-head h2{font-size:17px;font-weight:750;letter-spacing:-.25px}
+.label{font-size:10px;font-weight:750;letter-spacing:1px;color:#a8bdcc}
+.metric{font-size:29px;font-weight:800;letter-spacing:-1.2px;color:#f5fbff}
+.small{font-size:12px;line-height:1.55;color:#9aafc1}
+.tag{background:rgba(112,227,174,.12);border:1px solid rgba(112,227,174,.17);color:var(--green);font-weight:750;letter-spacing:.2px}
+button,.button{
+ border-radius:12px;padding:11px 15px;font-weight:750;
+ transition:transform .15s ease,filter .15s ease,background .15s ease;
+}
+button:active{transform:scale(.98)}
+button:focus-visible,input:focus-visible,select:focus-visible{
+ outline:2px solid var(--green);outline-offset:2px;
+}
+button.secondary{background:#1a2b3e;border:1px solid #30465d;color:#e5f0f7}
+button.secondary:hover{background:#22384e}
+input,select{
+ background:#0b1725;border:1px solid #2b4055;border-radius:11px;
+ min-height:43px;color:var(--text);
+}
+input::placeholder{color:#71879b}
+label{font-weight:650;letter-spacing:.1px}
+.advice{border-left-color:var(--green);background:rgba(112,227,174,.045);border-radius:0 10px 10px 0;padding:11px 13px}
+.bar{background:#26384b}
+.bar i{background:linear-gradient(90deg,#4bc88d,#8aefbd)}
+.chart,.trend-chart{border-bottom:1px solid rgba(139,170,194,.12)}
+.colbar i,.trend-bar i{background:linear-gradient(180deg,#8bcaff,#397caf);box-shadow:0 3px 10px rgba(69,153,213,.15)}
+.workout{background:rgba(8,18,29,.58);border-color:rgba(139,170,194,.16);border-radius:13px}
+.workout-stat{background:#1b2d40;border-color:#2c4359;color:#dcebf5}
+.drilldown{background:#0c1927;border-color:#2c4359;border-radius:15px}
+.notice{border-radius:12px;line-height:1.55}
+.app-nav{
+ background:rgba(8,16,26,.94);backdrop-filter:blur(18px);
+ border-color:rgba(139,170,194,.16);
+}
+.nav-button{border-radius:12px;color:#8fa5b8}
+.nav-button.active{
+ background:linear-gradient(145deg,rgba(65,158,117,.2),rgba(65,158,117,.08));
+ color:var(--green);box-shadow:inset 0 0 0 1px rgba(112,227,174,.14);
+}
+.nav-button:hover{background:rgba(139,170,194,.09)}
+.day-picks label{border-radius:11px;border-color:#2b4055;background:#0d1927}
+.plan-day{gap:14px}
+.plan-day strong{font-weight:750}
+.latest-tag{letter-spacing:.2px}
+.empty{padding:22px 8px;text-align:center;border:1px dashed rgba(139,170,194,.2);border-radius:12px}
+#coachMessages{scrollbar-width:thin}
+@media(min-width:761px){
+ .app-nav{position:sticky;top:0}
+ .nav-panel{max-width:1040px}
+ .app-page>.section:first-child{margin-top:22px}
+}
+@media(max-width:760px){
+ header{padding:15px 15px}
+ header h1{font-size:21px}
+ .wrap{padding:17px 13px calc(100px + env(safe-area-inset-bottom))}
+ .top h2{font-size:20px}
+ .card{padding:15px;border-radius:16px}
+ .section{margin-top:16px}
+ .metric{font-size:25px}
+ .app-nav{background:rgba(8,16,26,.97);backdrop-filter:blur(20px);padding:7px 7px calc(8px + env(safe-area-inset-bottom))}
+ .nav-button{min-height:48px;font-size:19px}
+ .nav-button span{font-size:10px}
+ .actions button{flex:1 1 auto}
+ .plan-day{align-items:flex-start}
+ .garmin-copy{align-self:center}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important;transition:none!important}
+}
+
 </style>
 </head>
 <body>
