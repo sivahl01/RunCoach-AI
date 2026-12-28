@@ -16,26 +16,17 @@
 @media(max-width:760px){.grid{grid-template-columns:repeat(2,1fr)}.detail-grid{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}header{padding:20px}.top{align-items:start;flex-direction:column}.metric{font-size:25px}}
 @media(max-width:380px){.formgrid{grid-template-columns:1fr}}
 
-.app-nav{position:sticky;top:0;z-index:20;background:rgba(11,18,32,.97);border-bottom:1px solid var(--line);padding:8px 20px}.nav-panel{max-width:1100px;margin:auto;display:flex;align-items:center;gap:8px;overflow-x:auto}.nav-panel a{flex:0 0 auto;color:var(--muted);text-decoration:none;font-size:13px;font-weight:650;padding:9px 13px;border-radius:9px}.nav-panel a:hover,.nav-panel a:focus{color:var(--text);background:var(--panel2);outline:none}html{scroll-behavior:smooth;scroll-padding-top:85px}#dashboard,#overview,#weekly,#analysis,#progress,#workout-detail,#recent,#formCard,#planning,#account{scroll-margin-top:90px}.card{background:var(--panel);border-radius:13px;padding:16px}.section{margin-top:18px}.section-head{margin-bottom:10px}header{padding-top:20px;padding-bottom:20px}@media(max-width:760px){.app-nav{padding:6px 12px}.nav-panel{gap:3px}.nav-panel a{font-size:12px;padding:9px 10px}.wrap{padding:16px 14px 40px}.card{padding:14px}.grid{gap:9px}.section{margin-top:14px}}
+.app-nav{position:sticky;top:0;z-index:20;background:rgba(11,18,32,.97);border-bottom:1px solid var(--line);padding:7px 16px}.nav-panel{max-width:1000px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:6px;overflow-x:auto}.nav-panel a{flex:1 0 auto;text-align:center;color:var(--muted);text-decoration:none;font-size:13px;font-weight:650;padding:10px 12px;border-radius:9px}.nav-panel a:hover,.nav-panel a:focus{color:var(--text);background:var(--panel2);outline:none}html{scroll-behavior:smooth;scroll-padding-top:76px}#dashboard,#overview,#weekly,#analysis,#progress,#workout-detail,#recent,#formCard,#planning,#account{scroll-margin-top:82px}
+body{background:var(--bg);font-size:14px}header{padding:17px max(16px,calc((100% - 1000px)/2));background:#101a29}h1{font-size:22px}.sub{font-size:12px}.wrap{max-width:1000px;padding:18px 16px 48px}.top{align-items:center;margin-bottom:14px}.top h2{font-size:21px}.grid{gap:10px}.card{background:#121d2e;border:1px solid #233249;border-radius:13px;padding:15px;box-shadow:none}.section{margin-top:16px}.section-head{margin-bottom:9px}h2{font-size:16px}.metric{font-size:26px;margin:6px 0 1px}.label{font-size:10px;letter-spacing:.6px}.small{font-size:11px}.two{gap:10px}.workout{padding:10px 0}.detail-grid{gap:10px}.detail-value{font-size:19px}.notice{font-size:11px}.authbox{margin-top:16px}.authbuttons{gap:6px}
+@media(max-width:760px){header{padding:15px 14px}.wrap{padding:14px 12px 36px}.nav-panel{justify-content:flex-start}.nav-panel a{font-size:12px;padding:9px 11px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.two{grid-template-columns:1fr}.card{padding:13px}.section{margin-top:13px}.metric{font-size:23px}.detail-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.top{flex-direction:row;align-items:center}.top h2{font-size:19px}}
+@media(max-width:380px){.formgrid{grid-template-columns:1fr}.nav-panel a{padding:8px 9px}}
 </style>
 </head>
 <body>
 <header><div class="brand"><h1>RunCoach <span>AI</span></h1><div class="sub">Treningsoversikt · analyse · progresjon</div></div><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><button id="installAppBtn" class="secondary" type="button" hidden>Installer app</button><div class="tag">BETA · GRATIS</div></div></header>
-<nav class="app-nav" aria-label="Hovedmeny"><div class="nav-panel" id="navPanel"><a href="#dashboard">Oversikt</a><a href="#analysis">Analyse</a><a href="#recent">Økter</a><a href="#formCard">Importer økt</a><a href="#account">Konto</a></div></nav>
+<nav class="app-nav" aria-label="Hovedmeny"><div class="nav-panel" id="navPanel"><a href="#dashboard">Hjem</a><a href="#analysis">Analyse</a><a href="#recent">Økter</a><a href="#formCard">＋ Registrer</a><a href="#account">Profil</a></div></nav>
 <main class="wrap">
-<section class="card" style="margin-bottom:18px;border-color:#39765d">
- <div class="section-head"><h2>RunCoach AI i nettleseren</h2><span class="tag">Android · Ingen installasjon</span></div>
- <p class="small">Importer treningsøkter eksportert fra Samsung Health direkte her. Dataene behandles i nettleseren og kan lagres på kontoen din når du er logget inn.</p>
-</section>
-<section class="card authbox" id="account">
- <div class="section-head"><h2>Privat konto og synkronisering</h2><span class="tag" id="authState">Ikke logget inn</span></div>
- <div class="authrow">
-  <div><label for="authEmail">E-post</label><input id="authEmail" type="email" autocomplete="username" placeholder="E-postadressen din"></div>
-  <div><label for="authPassword">Passord</label><input id="authPassword" type="password" autocomplete="current-password" placeholder="Minst 6 tegn"></div>
- </div>
- <div class="authbuttons"><button type="button" id="registerBtn">Opprett konto</button><button type="button" class="secondary" id="loginBtn">Logg inn</button><button type="button" class="secondary" id="googleLoginBtn">Fortsett med Google</button><button type="button" class="secondary hidden" id="logoutBtn">Logg ut</button></div>
- <div class="authstatus" id="authMessage">Logg inn for å lagre øktene dine privat i Firebase. Bruk aldri samme passord som på andre kontoer.</div>
-</section>
+
 <div class="top" id="dashboard"><div><h2>Treningsdashbord</h2><div class="date" id="today"></div></div><button id="addTop">+ Registrer økt</button></div>
 <div class="grid" id="overview">
  <div class="card"><div class="label">Økter totalt</div><div class="metric" id="total">0</div><div class="small">Registrerte treningsøkter</div></div>
@@ -80,6 +71,16 @@
  </section>
 </div>
 <div class="section card" id="planning"><div class="section-head"><h2>Planleggingsprinsipper</h2></div><div class="small">En god uke balanserer rolige økter, eventuelle kvalitetsøkter, restitusjon og annen idrett. Ikke legg harde løpeøkter tett på krevende fotballøkter. Øk belastningen gradvis, og ta hensyn til smerter, sykdom og søvn.</div></div>
+<section class="card authbox" id="account">
+ <div class="section-head"><h2>Privat konto og synkronisering</h2><span class="tag" id="authState">Ikke logget inn</span></div>
+ <div class="authrow">
+  <div><label for="authEmail">E-post</label><input id="authEmail" type="email" autocomplete="username" placeholder="E-postadressen din"></div>
+  <div><label for="authPassword">Passord</label><input id="authPassword" type="password" autocomplete="current-password" placeholder="Minst 6 tegn"></div>
+ </div>
+ <div class="authbuttons"><button type="button" id="registerBtn">Opprett konto</button><button type="button" class="secondary" id="loginBtn">Logg inn</button><button type="button" class="secondary" id="googleLoginBtn">Fortsett med Google</button><button type="button" class="secondary hidden" id="logoutBtn">Logg ut</button></div>
+ <div class="authstatus" id="authMessage">Logg inn for å lagre øktene dine privat i Firebase. Bruk aldri samme passord som på andre kontoer.</div>
+</section>
+
 </main>
 
 <script type="module">
