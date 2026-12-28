@@ -88,7 +88,7 @@ class MainActivity : ComponentActivity() {
             }
         }
         status = TextView(this).apply {
-            text = "Klar til å kontrollere Health Connect."
+            text = "Treningskilder\nGarmin Connect synkroniseres via RunCoach-kontoen. Galaxy Watch og andre klokker kan dele økter via Health Connect."
             textSize = 16f
         }
         details = TextView(this).apply {
@@ -96,11 +96,11 @@ class MainActivity : ComponentActivity() {
             textSize = 14f
         }
         val connectButton = Button(this).apply {
-            text = "Koble til Health Connect"
+            text = "Koble til Samsung Health / Health Connect"
             setOnClickListener { connectHealthConnect() }
         }
         val refreshButton = Button(this).apply {
-            text = "Oppdater treningsøkter"
+            text = "Synkroniser treningsøkter nå"
             setOnClickListener { readRecentWorkouts() }
         }
 
