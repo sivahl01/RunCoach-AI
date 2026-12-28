@@ -28,12 +28,12 @@ body{background:var(--bg);font-size:14px}header{padding:17px max(16px,calc((100%
 
 .interactive-chart-item{cursor:pointer;transition:filter .15s,transform .15s}.interactive-chart-item:focus,.interactive-chart-item:hover{filter:brightness(1.35);transform:translateY(-2px);outline:2px solid var(--green);outline-offset:3px;border-radius:7px}.drilldown{margin-top:14px;border:1px solid var(--line);background:#0e1929;border-radius:13px;padding:15px}.drilldown h3{font-size:15px;margin:0 0 8px}.drilldown-row{padding:9px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px}.drilldown-row:last-child{border:0}.metric-click{cursor:pointer}.metric-click:focus{outline:2px solid var(--green);outline-offset:3px;border-radius:10px}
 
-.workout{align-items:center;gap:12px;padding:13px 10px;margin:7px 0;border:1px solid var(--line);border-radius:12px;background:#0e1929}.workout-info{flex:1;min-width:0;cursor:pointer;border-radius:8px;padding:2px}.workout-info:focus{outline:2px solid var(--green);outline-offset:3px}.workout-title{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.workout-date{font-size:12px;color:var(--muted);margin-top:4px}.workout-stats{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}.workout-stat{font-size:11px;color:#d6e4f6;background:#1a2a40;border:1px solid #2a3b54;padding:4px 7px;border-radius:7px}.latest-tag{font-size:10px;color:#082016;background:var(--green);padding:3px 7px;border-radius:20px;font-weight:750}.trend-caption{font-size:11px;color:var(--muted);margin:0 0 4px}
+.day-picks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}.day-picks label{display:flex;align-items:center;gap:7px;margin:0;padding:9px;background:#0c1625;border:1px solid var(--line);border-radius:9px}.day-picks input{width:auto;accent-color:var(--green)}.plan-day{padding:13px 0;border-bottom:1px solid var(--line)}.plan-day:last-child{border:0}.plan-day strong{color:var(--green)}.plan-meta{font-size:11px;color:var(--muted);margin-top:3px}.plan-output{margin-top:8px}.workout{align-items:center;gap:12px;padding:13px 10px;margin:7px 0;border:1px solid var(--line);border-radius:12px;background:#0e1929}.workout-info{flex:1;min-width:0;cursor:pointer;border-radius:8px;padding:2px}.workout-info:focus{outline:2px solid var(--green);outline-offset:3px}.workout-title{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.workout-date{font-size:12px;color:var(--muted);margin-top:4px}.workout-stats{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}.workout-stat{font-size:11px;color:#d6e4f6;background:#1a2a40;border:1px solid #2a3b54;padding:4px 7px;border-radius:7px}.latest-tag{font-size:10px;color:#082016;background:var(--green);padding:3px 7px;border-radius:20px;font-weight:750}.trend-caption{font-size:11px;color:var(--muted);margin:0 0 4px}
 </style>
 </head>
 <body>
 <header><div class="brand"><h1>RunCoach <span>AI</span></h1><div class="sub">Treningsoversikt · analyse · progresjon</div></div><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><button id="installAppBtn" class="secondary" type="button" hidden>Installer app</button><div class="tag">BETA · GRATIS</div></div></header>
-<nav class="app-nav" aria-label="Hovedmeny"><div class="nav-panel" id="navPanel"><button type="button" data-go="home" class="nav-button active">⌂<span>Hjem</span></button><button type="button" data-go="analysis" class="nav-button">▥<span>Analyse</span></button><button type="button" data-go="workouts" class="nav-button">≡<span>Økter</span></button><button type="button" data-go="register" class="nav-button">＋<span>Registrer</span></button><button type="button" data-go="profile" class="nav-button">○<span>Profil</span></button></div></nav>
+<nav class="app-nav" aria-label="Hovedmeny"><div class="nav-panel" id="navPanel"><button type="button" data-go="home" class="nav-button active">⌂<span>Hjem</span></button><button type="button" data-go="analysis" class="nav-button">▥<span>Analyse</span></button><button type="button" data-go="workouts" class="nav-button">≡<span>Økter</span></button><button type="button" data-go="register" class="nav-button">＋<span>Registrer</span></button><button type="button" data-go="planner" class="nav-button">◷<span>Plan</span></button><button type="button" data-go="profile" class="nav-button">○<span>Profil</span></button></div></nav>
 <main class="wrap">
 <div class="app-page active" data-page="home">
 <div class="top" id="dashboard"><div><h2>Treningsdashbord</h2><div class="date" id="today"></div></div><button id="addTop">+ Registrer økt</button></div>
@@ -88,6 +88,46 @@ body{background:var(--bg);font-size:14px}header{padding:17px max(16px,calc((100%
  </form><div class="notice">Slik importerer du: Eksporter treningsdata fra Samsung Health. Velg ZIP-filen her, eller pakk den ut og velg trenings-CSV-filen. Nettleseren kan ikke hente Health Connect-data direkte.</div>
  </section>
 </div>
+</div>
+<div class="app-page" data-page="planner">
+<section class="card section">
+ <div class="section-head"><h2>Treningsplanlegger</h2><span class="tag">Personlig ukeplan</span></div>
+ <p class="small">Legg inn målet ditt og et nylig resultat. RunCoach foreslår en forsiktig ukeplan med rolige økter, én mulig kvalitetsøkt og restitusjon. Fotball og annen trening teller også som belastning.</p>
+ <form id="goalForm">
+  <div class="formgrid">
+   <div><label for="goalDistance">Distanse du trener mot (km)</label><input id="goalDistance" type="number" min="0.4" max="42.2" step="0.1" placeholder="F.eks. 10" required></div>
+   <div><label for="goalDays">Løpeøkter per uke</label><select id="goalDays"><option value="2">2 økter</option><option value="3" selected>3 økter</option><option value="4">4 økter</option></select></div>
+  </div>
+  <div class="formgrid">
+   <div><label for="goalMinutes">Måltid · minutter</label><input id="goalMinutes" type="number" min="1" max="300" placeholder="F.eks. 40" required></div>
+   <div><label for="goalSeconds">Måltid · sekunder</label><input id="goalSeconds" type="number" min="0" max="59" placeholder="F.eks. 00" value="0" required></div>
+  </div>
+  <div class="formgrid">
+   <div><label for="currentDistance">Distanse på siste/relevante løp (km)</label><input id="currentDistance" type="number" min="0.1" max="100" step="0.1" placeholder="F.eks. 5"></div>
+   <div><label for="currentMinutes">Tid på den distansen · minutter</label><input id="currentMinutes" type="number" min="1" max="300" placeholder="F.eks. 21"></div>
+  </div>
+  <div class="formgrid">
+   <div><label for="currentSeconds">Tid · sekunder</label><input id="currentSeconds" type="number" min="0" max="59" value="0"></div>
+   <div><label for="planDays">Dager du kan løpe</label><div class="small">Velg dager som ikke kolliderer med fotball eller annen hard trening.</div></div>
+  </div>
+  <div class="day-picks">
+   <label><input type="checkbox" name="runDay" value="Mandag"> Mandag</label>
+   <label><input type="checkbox" name="runDay" value="Tirsdag" checked> Tirsdag</label>
+   <label><input type="checkbox" name="runDay" value="Onsdag"> Onsdag</label>
+   <label><input type="checkbox" name="runDay" value="Torsdag"> Torsdag</label>
+   <label><input type="checkbox" name="runDay" value="Fredag"> Fredag</label>
+   <label><input type="checkbox" name="runDay" value="Lørdag" checked> Lørdag</label>
+   <label><input type="checkbox" name="runDay" value="Søndag"> Søndag</label>
+  </div>
+  <div class="actions"><button type="submit">Lag treningsforslag</button><button type="button" class="secondary" id="clearGoal">Nullstill</button></div>
+ </form>
+ <div id="goalSummary" class="small" style="margin-top:14px">Fyll inn målet ditt for å lage en ukeplan.</div>
+</section>
+<section class="card section">
+ <div class="section-head"><h2>Forslag til treningsuke</h2><span class="small">Oppdateres når du lager plan</span></div>
+ <div id="planOutput" class="plan-output"><div class="empty">Ukeplanen vises her.</div></div>
+ <p class="small" style="margin-top:12px">Dette er generelle forslag, ikke en fasit. Hold rolige økter i pratetempo, ha minst én rolig dag mellom krevende økter, og juster ned ved slitenhet, smerter eller sykdom. Ikke prøv å ta igjen økter du har mistet.</p>
+</section>
 </div>
 <div class="app-page" data-page="profile">
 <div class="section card" id="planning"><div class="section-head"><h2>Planleggingsprinsipper</h2></div><div class="small">En god uke balanserer rolige økter, eventuelle kvalitetsøkter, restitusjon og annen idrett. Ikke legg harde løpeøkter tett på krevende fotballøkter. Øk belastningen gradvis, og ta hensyn til smerter, sykdom og søvn.</div></div>
@@ -411,6 +451,44 @@ $('file').onchange=async e=>{
  }catch(err){alert('Kunne ikke importere filen: '+(err.message||String(err)))}
  e.target.value='';
 };
+
+const goalKey='runcoach_goal_plan_v1';
+function formatClock(total){const m=Math.floor(total/60),s=Math.round(total%60);return m+':'+String(s).padStart(2,'0')}
+function buildGoalPlan(e){
+ e.preventDefault();
+ const distance=Number($('goalDistance').value),target=Number($('goalMinutes').value)*60+Number($('goalSeconds').value||0);
+ const currentDistance=Number($('currentDistance').value),currentTime=Number($('currentMinutes').value)*60+Number($('currentSeconds').value||0);
+ const count=Number($('goalDays').value),days=[...document.querySelectorAll('input[name="runDay"]:checked')].map(x=>x.value);
+ if(!Number.isFinite(distance)||distance<=0||!Number.isFinite(target)||target<=0){$('goalSummary').textContent='Skriv inn en gyldig måldistanse og måltid.';return}
+ if(days.length<count){$('goalSummary').textContent='Velg minst '+count+' løpedager.';return}
+ if(currentDistance>0&&currentTime>0&&currentDistance<0.1){$('goalSummary').textContent='Kontroller distansen på siste løp.';return}
+ const targetPace=target/distance;
+ const targetPaceText=formatClock(targetPace);
+ const labels=count===2?['Rolig tur','Litt lengre rolig tur']:count===3?['Rolig tur','Lett kvalitetsøkt','Rolig langtur']:['Rolig tur','Lett kvalitetsøkt','Kort restitusjonstur','Rolig langtur'];
+ const descriptions=count===2?[
+  '20–35 min i behagelig pratetempo. Avslutt mens du fortsatt føler at du har mer å gå på.',
+  '30–45 min rolig. Øk ikke lengden hvis du allerede kjenner deg sliten fra annen trening.'
+ ]:count===3?[
+  '20–35 min rolig i pratetempo.',
+  '10–15 min rolig oppvarming, deretter 4–6 × 1 min kontrollert raskere løping med 2 min rolig jogg/gange mellom. Avslutt med 10 min rolig. Ikke løp maksimalt.',
+  '30–45 min rolig i pratetempo. Hold turen lett og kortere hvis uka har vært krevende.'
+ ]:[
+  '20–30 min rolig i pratetempo.',
+  '10–15 min oppvarming, 4–6 × 1 min kontrollert raskere med 2 min rolig mellom, og 10 min nedjogg.',
+  '15–20 min svært rolig, eller bytt til hvile hvis beina er slitne.',
+  '30–45 min rolig i pratetempo. Ikke øk lengden fra uke til uke hvis totalbelastningen allerede er høy.'
+ ];
+ const chosen=days.slice(0,count);
+ const plan=chosen.map((day,i)=>({day,title:labels[i],desc:descriptions[i]}));
+ const recent= currentDistance>0&&currentTime>0?formatClock(currentTime)+' på '+currentDistance.toFixed(1)+' km':'ikke oppgitt';
+ const saved={distance,target,count,days:chosen,currentDistance,currentTime};
+ try{localStorage.setItem(goalKey,JSON.stringify(saved))}catch{}
+ $('goalSummary').textContent='Mål: '+distance.toFixed(1)+' km på '+formatClock(target)+' · målfart omtrent '+targetPaceText+' min/km. Siste resultat: '+recent+'.';
+ $('planOutput').innerHTML=plan.map((p,i)=>'<div class="plan-day"><strong>'+esc(p.day)+' · '+esc(p.title)+'</strong><div>'+esc(p.desc)+'</div><div class="plan-meta">Økt '+(i+1)+' av '+plan.length+'</div></div>').join('');
+}
+$('goalForm').addEventListener('submit',buildGoalPlan);
+$('clearGoal').onclick=()=>{localStorage.removeItem(goalKey);$('goalForm').reset();$('goalDays').value='3';$('goalSummary').textContent='Fyll inn målet ditt for å lage en ukeplan.';$('planOutput').innerHTML='<div class="empty">Ukeplanen vises her.</div>'};
+try{const g=JSON.parse(localStorage.getItem(goalKey)||'null');if(g){$('goalDistance').value=g.distance;$('goalMinutes').value=Math.floor(g.target/60);$('goalSeconds').value=g.target%60;$('goalDays').value=g.count;$('currentDistance').value=g.currentDistance||'';$('currentMinutes').value=g.currentTime?Math.floor(g.currentTime/60):'';$('currentSeconds').value=g.currentTime?g.currentTime%60:0;document.querySelectorAll('input[name="runDay"]').forEach(x=>x.checked=g.days.includes(x.value));$('goalForm').requestSubmit()}}catch(err){console.warn('Kunne ikke hente lagret mål',err)}
 function showPage(name){document.querySelectorAll('.app-page').forEach(p=>p.classList.toggle('active',p.dataset.page===name));document.querySelectorAll('[data-go]').forEach(b=>b.classList.toggle('active',b.dataset.go===name));window.scrollTo({top:0,behavior:'instant'});}
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.go)));
 render();
