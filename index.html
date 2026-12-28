@@ -28,7 +28,7 @@ body{background:var(--bg);font-size:14px}header{padding:17px max(16px,calc((100%
 
 .interactive-chart-item{cursor:pointer;transition:filter .15s,transform .15s}.interactive-chart-item:focus,.interactive-chart-item:hover{filter:brightness(1.35);transform:translateY(-2px);outline:2px solid var(--green);outline-offset:3px;border-radius:7px}.drilldown{margin-top:14px;border:1px solid var(--line);background:#0e1929;border-radius:13px;padding:15px}.drilldown h3{font-size:15px;margin:0 0 8px}.drilldown-row{padding:9px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px}.drilldown-row:last-child{border:0}.metric-click{cursor:pointer}.metric-click:focus{outline:2px solid var(--green);outline-offset:3px;border-radius:10px}
 
-.day-picks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}.day-picks label{display:flex;align-items:center;gap:7px;margin:0;padding:9px;background:#0c1625;border:1px solid var(--line);border-radius:9px}.day-picks input{width:auto;accent-color:var(--green)}.plan-day{padding:13px 0;border-bottom:1px solid var(--line)}.plan-day:last-child{border:0}.plan-day strong{color:var(--green)}.plan-meta{font-size:11px;color:var(--muted);margin-top:3px}.plan-output{margin-top:8px}.workout{align-items:center;gap:12px;padding:13px 10px;margin:7px 0;border:1px solid var(--line);border-radius:12px;background:#0e1929}.workout-info{flex:1;min-width:0;cursor:pointer;border-radius:8px;padding:2px}.workout-info:focus{outline:2px solid var(--green);outline-offset:3px}.workout-title{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.workout-date{font-size:12px;color:var(--muted);margin-top:4px}.workout-stats{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}.workout-stat{font-size:11px;color:#d6e4f6;background:#1a2a40;border:1px solid #2a3b54;padding:4px 7px;border-radius:7px}.latest-tag{font-size:10px;color:#082016;background:var(--green);padding:3px 7px;border-radius:20px;font-weight:750}.trend-caption{font-size:11px;color:var(--muted);margin:0 0 4px}
+.day-picks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}.day-picks label{display:flex;align-items:center;gap:7px;margin:0;padding:9px;background:#0c1625;border:1px solid var(--line);border-radius:9px}.day-picks input{width:auto;accent-color:var(--green)}.plan-day{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}.plan-day:last-child{border:0}.plan-day strong{color:var(--green)}.plan-day-main{flex:1;min-width:0}.plan-day-main>div{margin-top:4px}.plan-output{margin-top:8px}.garmin-copy{flex:0 0 auto;white-space:nowrap;font-size:11px;padding:9px 10px}.workout{align-items:center;gap:12px;padding:13px 10px;margin:7px 0;border:1px solid var(--line);border-radius:12px;background:#0e1929}.workout-info{flex:1;min-width:0;cursor:pointer;border-radius:8px;padding:2px}.workout-info:focus{outline:2px solid var(--green);outline-offset:3px}.workout-title{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.workout-date{font-size:12px;color:var(--muted);margin-top:4px}.workout-stats{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}.workout-stat{font-size:11px;color:#d6e4f6;background:#1a2a40;border:1px solid #2a3b54;padding:4px 7px;border-radius:7px}.latest-tag{font-size:10px;color:#082016;background:var(--green);padding:3px 7px;border-radius:20px;font-weight:750}.trend-caption{font-size:11px;color:var(--muted);margin:0 0 4px}
 </style>
 </head>
 <body>
@@ -458,34 +458,50 @@ function buildGoalPlan(e){
  e.preventDefault();
  const distance=Number($('goalDistance').value),target=Number($('goalMinutes').value)*60+Number($('goalSeconds').value||0);
  const currentDistance=Number($('currentDistance').value),currentTime=Number($('currentMinutes').value)*60+Number($('currentSeconds').value||0);
- const count=Number($('goalDays').value),days=[...document.querySelectorAll('input[name="runDay"]:checked')].map(x=>x.value);
+ const count=Number($('goalDays').value),weekDays=['Mandag','Tirsdag','Onsdag','Torsdag','Fredag','Lørdag','Søndag'];
+ const selected=[...document.querySelectorAll('input[name="runDay"]:checked')].map(x=>x.value);
  if(!Number.isFinite(distance)||distance<=0||!Number.isFinite(target)||target<=0){$('goalSummary').textContent='Skriv inn en gyldig måldistanse og måltid.';return}
- if(days.length<count){$('goalSummary').textContent='Velg minst '+count+' løpedager.';return}
- if(currentDistance>0&&currentTime>0&&currentDistance<0.1){$('goalSummary').textContent='Kontroller distansen på siste løp.';return}
- const targetPace=target/distance;
- const targetPaceText=formatClock(targetPace);
- const labels=count===2?['Rolig tur','Litt lengre rolig tur']:count===3?['Rolig tur','Lett kvalitetsøkt','Rolig langtur']:['Rolig tur','Lett kvalitetsøkt','Kort restitusjonstur','Rolig langtur'];
- const descriptions=count===2?[
-  '20–35 min i behagelig pratetempo. Avslutt mens du fortsatt føler at du har mer å gå på.',
-  '30–45 min rolig. Øk ikke lengden hvis du allerede kjenner deg sliten fra annen trening.'
+ if(selected.length<count){$('goalSummary').textContent='Velg minst '+count+' løpedager.';return}
+ const chosen=weekDays.filter(d=>selected.includes(d)).slice(0,count);
+ const templates=count===2?[
+  ['Rolig løpetur','20–30 min i lett pratetempo. Du skal kunne snakke uanstrengt.'],
+  ['Litt lengre rolig tur','30–40 min rolig. Hold igjen og kort ned hvis du er sliten.']
  ]:count===3?[
-  '20–35 min rolig i pratetempo.',
-  '10–15 min rolig oppvarming, deretter 4–6 × 1 min kontrollert raskere løping med 2 min rolig jogg/gange mellom. Avslutt med 10 min rolig. Ikke løp maksimalt.',
-  '30–45 min rolig i pratetempo. Hold turen lett og kortere hvis uka har vært krevende.'
+  ['Rolig løpetur','20–35 min i lett pratetempo.'],
+  ['Kontrollert intervall','10–15 min oppvarming, 4–6 × 1 min kontrollert raskere løping med 2 min rolig jogg/gange mellom, og 10 min rolig avslutning. Ikke løp maksimalt.'],
+  ['Rolig langtur','30–45 min i pratetempo. Kort ned hvis du har hatt en krevende uke.']
  ]:[
-  '20–30 min rolig i pratetempo.',
-  '10–15 min oppvarming, 4–6 × 1 min kontrollert raskere med 2 min rolig mellom, og 10 min nedjogg.',
-  '15–20 min svært rolig, eller bytt til hvile hvis beina er slitne.',
-  '30–45 min rolig i pratetempo. Ikke øk lengden fra uke til uke hvis totalbelastningen allerede er høy.'
+  ['Rolig løpetur','20–30 min i lett pratetempo.'],
+  ['Kontrollert intervall','10–15 min oppvarming, 4–6 × 1 min kontrollert raskere med 2 min rolig mellom, og 10 min rolig avslutning.'],
+  ['Restitusjonstur','15–20 min svært rolig. Bytt til hvile hvis du kjenner deg sliten.'],
+  ['Rolig langtur','30–45 min i pratetempo. Ikke øk varigheten hvis totalbelastningen er høy.']
  ];
- const chosen=days.slice(0,count);
- const plan=chosen.map((day,i)=>({day,title:labels[i],desc:descriptions[i]}));
- const recent= currentDistance>0&&currentTime>0?formatClock(currentTime)+' på '+currentDistance.toFixed(1)+' km':'ikke oppgitt';
+ const runSessions=chosen.map((day,i)=>({day,title:templates[i][0],desc:templates[i][1],run:true}));
+ const plan=weekDays.map(day=>runSessions.find(x=>x.day===day)||{day,title:'Hvile / restitusjon',desc:'Ingen planlagt løpeøkt. Prioriter søvn og vanlig hverdagsaktivitet. Hvis du har fotball eller annen trening, teller den som belastning.',run:false});
+ const recent=currentDistance>0&&currentTime>0?formatClock(currentTime)+' på '+currentDistance.toFixed(1)+' km':'ikke oppgitt';
  const saved={distance,target,count,days:chosen,currentDistance,currentTime};
  try{localStorage.setItem(goalKey,JSON.stringify(saved))}catch{}
- $('goalSummary').textContent='Mål: '+distance.toFixed(1)+' km på '+formatClock(target)+' · målfart omtrent '+targetPaceText+' min/km. Siste resultat: '+recent+'.';
- $('planOutput').innerHTML=plan.map((p,i)=>'<div class="plan-day"><strong>'+esc(p.day)+' · '+esc(p.title)+'</strong><div>'+esc(p.desc)+'</div><div class="plan-meta">Økt '+(i+1)+' av '+plan.length+'</div></div>').join('');
+ const targetPaceText=formatClock(target/distance);
+ $('goalSummary').textContent='Mål: '+distance.toFixed(1)+' km på '+formatClock(target)+' · gjennomsnittsfart ved målet '+targetPaceText+' min/km. Siste resultat: '+recent+'.';
+ $('planOutput').innerHTML=plan.map(p=>'<div class="plan-day"><div class="plan-day-main"><strong>'+esc(p.day)+' · '+esc(p.title)+'</strong><div>'+esc(p.desc)+'</div></div>'+(p.run?'<button type="button" class="secondary garmin-copy" data-day="'+esc(p.day)+'" data-title="'+esc(p.title)+'" data-desc="'+esc(p.desc)+'">Kopier til Garmin</button>':'')+'</div>').join('');
 }
+async function copyWorkoutToGarmin(button){
+ const day=button.dataset.day,title=button.dataset.title,desc=button.dataset.desc;
+ const text='RunCoach AI – '+title+'\nDag: '+day+'\n\n'+desc+'\n\nÅpne Garmin Connect og opprett en løpeøkt med disse stegene.';
+ const original=button.textContent;
+ const tab=window.open('https://connect.garmin.com/modern/workouts','_blank','noopener');
+ try{
+  await navigator.clipboard.writeText(text);
+  button.textContent='Kopiert – Garmin åpnet';
+ }catch(err){
+  button.textContent='Kopiering blokkert';
+ }
+ setTimeout(()=>{button.textContent=original},3000);
+}
+$('planOutput').addEventListener('click',e=>{
+ const b=e.target.closest('.garmin-copy');
+ if(b)copyWorkoutToGarmin(b);
+});
 $('goalForm').addEventListener('submit',buildGoalPlan);
 $('clearGoal').onclick=()=>{localStorage.removeItem(goalKey);$('goalForm').reset();$('goalDays').value='3';$('goalSummary').textContent='Fyll inn målet ditt for å lage en ukeplan.';$('planOutput').innerHTML='<div class="empty">Ukeplanen vises her.</div>'};
 try{const g=JSON.parse(localStorage.getItem(goalKey)||'null');if(g){$('goalDistance').value=g.distance;$('goalMinutes').value=Math.floor(g.target/60);$('goalSeconds').value=g.target%60;$('goalDays').value=g.count;$('currentDistance').value=g.currentDistance||'';$('currentMinutes').value=g.currentTime?Math.floor(g.currentTime/60):'';$('currentSeconds').value=g.currentTime?g.currentTime%60:0;document.querySelectorAll('input[name="runDay"]').forEach(x=>x.checked=g.days.includes(x.value));$('goalForm').requestSubmit()}}catch(err){console.warn('Kunne ikke hente lagret mål',err)}
