@@ -1,69 +1,175 @@
-name: Check Garmin Personal API connection
+name: Sync Garmin activities to RunCoach AI
 
 on:
-  push:
-    branches: ["main", "master"]
-    paths:
-      - ".github/workflows/garmin-check.yml"
   workflow_dispatch:
+  schedule:
+    - cron: "17 */6 * * *"
 
 permissions:
   contents: read
 
 jobs:
-  check-garmin:
+  sync-garmin:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - name: Check Garmin API credentials and access
+      - name: Install dependencies
+        run: python -m pip install --upgrade requests firebase-admin
+
+      - name: Import Garmin activities into Firestore
         env:
           GARMIN_PERSONAL_API_KEY: ${{ secrets.GARMIN_PERSONAL_API_KEY }}
+          FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
+          FIREBASE_USER_UID: ${{ secrets.FIREBASE_USER_UID }}
         run: |
           python - <<'PY'
+          import json
           import os
           import sys
           import requests
+          import firebase_admin
+          from firebase_admin import credentials, firestore
 
-          key = os.environ.get("GARMIN_PERSONAL_API_KEY", "").strip()
-          if not key:
-              print("GARMIN_PERSONAL_API_KEY is missing. Add it under Settings > Secrets and variables > Actions.")
+          def required_secret(name):
+              value = os.environ.get(name, "").strip()
+              if not value:
+                  print(f"Missing GitHub Actions secret: {name}")
+                  sys.exit(1)
+              return value
+
+          api_key = required_secret("GARMIN_PERSONAL_API_KEY")
+          service_account_json = required_secret("FIREBASE_SERVICE_ACCOUNT_JSON")
+          user_uid = required_secret("FIREBASE_USER_UID")
+
+          try:
+              service_account_info = json.loads(service_account_json)
+          except json.JSONDecodeError:
+              print("FIREBASE_SERVICE_ACCOUNT_JSON is not valid JSON.")
               sys.exit(1)
 
           base = "https://personal.connectapi.garmin.com"
           token_response = requests.post(
               base + "/personalapitoken-service/personal-api/personal-api-key/token",
-              headers={"Authorization": f"ApiKey {key}"},
+              headers={"Authorization": f"ApiKey {api_key}"},
               timeout=30,
           )
           if not token_response.ok:
-              print(f"Garmin token request failed: HTTP {token_response.status_code}. Check the secret and key validity.")
+              print(f"Garmin token request failed: HTTP {token_response.status_code}.")
               sys.exit(1)
 
-          token = token_response.text.strip().strip('"')
-          if not token:
+          access_token = token_response.text.strip().strip('"')
+          if not access_token:
               print("Garmin returned an empty access token.")
               sys.exit(1)
 
-          activities_response = requests.get(
-              base + "/activitylist-service/activities/search/activities",
-              params={"start": 0, "limit": 1},
-              headers={"Authorization": f"Bearer {token}", "Accept": "*/*"},
-              timeout=30,
-          )
-          if not activities_response.ok:
-              print(f"Garmin activity request failed: HTTP {activities_response.status_code}.")
-              sys.exit(1)
+          headers = {"Authorization": f"Bearer {access_token}", "Accept": "*/*"}
+          all_activities = []
+          start = 0
+          page_size = 100
+          max_activities = 5000
 
-          payload = activities_response.json()
-          if isinstance(payload, list):
-              count = len(payload)
-          elif isinstance(payload, dict):
-              items = payload.get("activities", payload.get("activityList", []))
-              count = len(items) if isinstance(items, list) else 0
-          else:
-              count = 0
+          while start < max_activities:
+              response = requests.get(
+                  base + "/activitylist-service/activities/search/activities",
+                  params={"start": start, "limit": page_size},
+                  headers=headers,
+                  timeout=45,
+              )
+              if not response.ok:
+                  print(f"Garmin activity request failed: HTTP {response.status_code}.")
+                  sys.exit(1)
 
-          print("Garmin Personal API authentication succeeded.")
-          print("Activity endpoint responded successfully.")
-          print(f"Returned activity summaries in this test page: {count}")
-          print("No activity details or API credentials were saved or printed.")
+              payload = response.json()
+              if isinstance(payload, list):
+                  page = payload
+              elif isinstance(payload, dict):
+                  page = payload.get("activities", payload.get("activityList", []))
+              else:
+                  page = []
+
+              if not isinstance(page, list) or not page:
+                  break
+
+              all_activities.extend(page)
+              if len(page) < page_size:
+                  break
+              start += len(page)
+
+          if not firebase_admin._apps:
+              cred = credentials.Certificate(service_account_info)
+              firebase_admin.initialize_app(cred, {"projectId": service_account_info.get("project_id")})
+          db = firestore.client()
+          collection = db.collection("users").document(user_uid).collection("sessions")
+
+          def first_value(item, *keys):
+              for key in keys:
+                  value = item.get(key)
+                  if value is not None:
+                      return value
+              return None
+
+          def activity_type(item):
+              activity = item.get("activityType") or {}
+              raw = (activity.get("typeKey") or activity.get("type") or "").lower()
+              if "run" in raw:
+                  return "Løping"
+              if "soccer" in raw or "football" in raw:
+                  return "Fotball"
+              if "strength" in raw or "training" in raw:
+                  return "Styrke"
+              if "cycling" in raw or "bike" in raw:
+                  return "Sykling"
+              return "Annet"
+
+          written = 0
+          skipped = 0
+          batch = db.batch()
+          batch_count = 0
+
+          for item in all_activities:
+              activity_id = first_value(item, "activityId", "id")
+              start_time = first_value(item, "startTimeLocal", "startTimeGMT")
+              duration = first_value(item, "duration", "movingDuration")
+              if activity_id is None or start_time is None or duration is None:
+                  skipped += 1
+                  continue
+
+              date = str(start_time)[:10]
+              if len(date) != 10 or date[4] != "-" or date[7] != "-":
+                  skipped += 1
+                  continue
+
+              try:
+                  session = {
+                      "id": int(activity_id),
+                      "type": activity_type(item),
+                      "date": date,
+                      "km": round(float(first_value(item, "distance") or 0) / 1000, 3),
+                      "mins": round(float(duration) / 60, 2),
+                      "hr": first_value(item, "averageHR", "avgHeartRate"),
+                      "rpe": None,
+                      "notes": str(first_value(item, "activityName", "name") or "Garmin"),
+                      "source": "garmin",
+                  }
+              except (TypeError, ValueError, OverflowError):
+                  skipped += 1
+                  continue
+
+              ref = collection.document(str(activity_id))
+              batch.set(ref, session, merge=True)
+              batch_count += 1
+              written += 1
+              if batch_count == 400:
+                  batch.commit()
+                  batch = db.batch()
+                  batch_count = 0
+
+          if batch_count:
+              batch.commit()
+
+          print("Garmin authentication succeeded.")
+          print(f"Activities received: {len(all_activities)}")
+          print(f"Activities written to Firestore: {written}")
+          print(f"Activities skipped: {skipped}")
+          print("Existing Firestore activities were not deleted.")
           PY
