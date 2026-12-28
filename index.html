@@ -298,10 +298,8 @@ function dateValue(v){
 function durationMinutes(v){
  if(v==null||v==='')return 0;
  const n=Number(String(v).replace(',','.'));if(!Number.isFinite(n)||n<=0)return 0;
- // Samsung Health exports duration in milliseconds; other formats may use seconds or minutes.
- if(n>=86400000)return n/60000;
- if(n>=3600000)return n/60000;
- if(n>=86400)return n/60;
+ // Samsung Health duration is commonly milliseconds; GPX/TCX-derived values are minutes.
+ if(n>=100000)return n/60000;
  if(n>=3600)return n/60;
  return n;
 }
