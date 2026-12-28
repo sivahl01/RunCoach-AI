@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#101827">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icons/app-icon.svg" type="image/svg+xml">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="RunCoach AI">
 <title>RunCoach AI</title>
 <style>
 :root{color-scheme:dark;--bg:#0b1220;--panel:#121d2e;--panel2:#17253a;--line:#26364d;--text:#edf4ff;--muted:#91a3bb;--green:#76e0ad;--blue:#79b8ff;--orange:#ffbd75}
@@ -13,7 +18,7 @@
 </style>
 </head>
 <body>
-<header><div><h1>RunCoach <span>AI</span></h1><div class="sub">Treningsoversikt · analyse · progresjon</div></div><div class="tag">BETA · GRATIS</div></header>
+<header><div><h1>RunCoach <span>AI</span></h1><div class="sub">Treningsoversikt · analyse · progresjon</div></div><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><button id="installAppBtn" class="secondary" type="button" hidden>Installer app</button><div class="tag">BETA · GRATIS</div></div></header>
 <main class="wrap">
 <section class="card authbox">
  <div class="section-head"><h2>Privat konto og synkronisering</h2><span class="tag" id="authState">Ikke logget inn</span></div>
@@ -257,5 +262,24 @@ function download(name,data,type){const a=document.createElement('a');const u=UR
 $('import').onclick=()=>$('file').click();
 $('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const t=await f.text();let rows;if(f.name.endsWith('.json'))rows=JSON.parse(t);else{const lines=t.trim().split(/\r?\n/);const headers=lines.shift().split(',').map(x=>x.trim().toLowerCase());rows=lines.map(line=>{const v=line.split(',');const o={};headers.forEach((h,i)=>o[h]=v[i]?.trim());return o})}if(!Array.isArray(rows))throw Error('JSON må være en liste med økter');let added=0;for(const x of rows){const s={id:Date.now()+Math.random(),type:x.type||x.activity||'Løping',date:x.date||x.start_date||today(),km:Number(x.km??x.distance_km)||0,mins:Number(x.mins??x.duration_min??x.duration)||0,hr:Number(x.hr??x.avg_hr)||null,rpe:Number(x.rpe)||null,notes:x.notes||''};if(s.mins>0&&/^\d{4}-\d{2}-\d{2}$/.test(s.date)){sessions.push(s);added++}}sessions.sort((a,b)=>b.date.localeCompare(a.date));save();alert('Importerte '+added+' økter.')}catch(err){alert('Kunne ikke importere filen: '+err.message)}e.target.value=''};
 render();
+</script>
+<script>
+// PWA: cache app shell and expose the native install prompt when supported.
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(err => console.warn("Service worker kunne ikke registreres:", err)));
+}
+let deferredInstallPrompt = null;
+const installButton = document.getElementById("installAppBtn");
+window.addEventListener("beforeinstallprompt", event => {
+  event.preventDefault(); deferredInstallPrompt = event;
+  if (installButton) installButton.hidden = false;
+});
+if (installButton) installButton.addEventListener("click", async () => {
+  if (!deferredInstallPrompt) return;
+  deferredInstallPrompt.prompt();
+  await deferredInstallPrompt.userChoice;
+  deferredInstallPrompt = null; installButton.hidden = true;
+});
+window.addEventListener("appinstalled", () => { if (installButton) installButton.hidden = true; });
 </script>
 </body></html>
