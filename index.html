@@ -93,7 +93,7 @@ body{background:var(--bg);font-size:14px}header{padding:17px max(16px,calc((100%
  <div class="formgrid"><div><label for="hr">Snittpuls (valgfritt)</label><input id="hr" type="number" min="40" max="230" placeholder="F.eks. 155"></div><div><label for="rpe">Opplevd belastning (1–10)</label><select id="rpe"><option value="">Ikke oppgitt</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select></div></div>
  <div class="formgrid" id="enduranceFields"><div><label for="cadenceInput">Stegfrekvens / tråkkfrekvens (valgfritt)</label><input id="cadenceInput" type="number" min="0" max="300" placeholder="spm"></div><div><label for="powerInput">Snittkraft (watt, valgfritt)</label><input id="powerInput" type="number" min="0" placeholder="W"></div></div>
  <label for="notes">Notat</label><input id="notes" maxlength="180" placeholder="Hvordan føltes økta?">
- <div class="actions"><button type="submit">Lagre økt</button><button type="button" class="secondary" id="import">Importer fra Samsung Health</button><input id="file" type="file" accept=".zip,.csv,.json,.gpx,.tcx" class="hidden"></div>
+ <div class="actions"><button type="submit">Lagre økt</button><button type="button" class="secondary" id="import">Importer fra Samsung Health</button><input id="file" type="file" accept=".zip,.csv,.json,.gpx,.tcx,.fit" class="hidden"></div>
  </form><div class="notice">Slik importerer du: Eksporter treningsdata fra Samsung Health. Velg ZIP-filen her, eller pakk den ut og velg trenings-CSV-filen. Nettleseren kan ikke hente Health Connect-data direkte.</div>
  </section>
 </div>
@@ -414,10 +414,27 @@ function parseGpx(text){
 function parseTcx(text){
  const xml=new DOMParser().parseFromString(text,'application/xml');if(xml.querySelector('parsererror'))throw Error('Ugyldig TCX-fil');
  const tracks=[...xml.querySelectorAll('Activity')];return tracks.map(a=>{
-  const sport=a.getAttribute('Sport')||'Løping',times=[...a.querySelectorAll('Trackpoint Time')].map(n=>new Date(n.textContent).getTime()).filter(Number.isFinite);
+  const sport=a.getAttribute('Sport')||'Other',activityName=a.querySelector('Activity > Id')?.textContent||a.querySelector('Notes')?.textContent||'',activityType=/soccer|football|fotball/i.test(activityName)?'Fotball':/running/i.test(sport)?'Løping':/biking|cycling/i.test(sport)?'Sykling':/strength/i.test(sport)?'Styrke':/soccer|football/i.test(sport)?'Fotball':sport,times=[...a.querySelectorAll('Trackpoint Time')].map(n=>new Date(n.textContent).getTime()).filter(Number.isFinite);
   const distances=[...a.querySelectorAll('DistanceMeters')].map(n=>Number(n.textContent)).filter(Number.isFinite);
   const hrs=[...a.querySelectorAll('HeartRateBpm Value')].map(n=>Number(n.textContent)).filter(Number.isFinite);
-  return {type:/running/i.test(sport)?'Løping':sport,date:times.length?iso(new Date(Math.min(...times))):today(),km:distances.length?Math.max(...distances)/1000:0,mins:times.length>1?(Math.max(...times)-Math.min(...times))/60000:0,hr:hrs.length?Math.round(hrs.reduce((a,b)=>a+b,0)/hrs.length):null};
+  return {type:activityType,date:times.length?iso(new Date(Math.min(...times))):today(),km:distances.length?Math.max(...distances)/1000:0,mins:times.length>1?(Math.max(...times)-Math.min(...times))/60000:0,hr:hrs.length?Math.round(hrs.reduce((a,b)=>a+b,0)/hrs.length):null};
+ });
+}
+async function parseFit(file){
+ const mod=await import('https://cdn.jsdelivr.net/npm/fit-file-parser@2.4.2/+esm');
+ const FitParser=mod.default||mod.FitParser;
+ const parser=new FitParser({force:true, speed_unit:'km/h', length_unit:'km', elapsed_record_field:true});
+ const buffer=await file.arrayBuffer();
+ const data=await new Promise((resolve,reject)=>parser.parse(buffer,(err,result)=>err?reject(err):resolve(result)));
+ const activity=data.activity||{},sessionsList=activity.sessions||[];
+ if(!sessionsList.length)throw Error('Fant ingen økt i FIT-filen.');
+ return sessionsList.map(s=>{
+  const sport=String(s.sport||s.sub_sport||activity.name||'');
+  const type=/soccer|football/i.test(sport)?'Fotball':/running/i.test(sport)?'Løping':/cycling/i.test(sport)?'Sykling':/strength/i.test(sport)?'Styrke':sport||'Annet';
+  const start=s.start_time||activity.timestamp||null;
+  const duration=Number(s.total_timer_time||s.total_elapsed_time||0);
+  const distance=Number(s.total_distance||0);
+  return normalizeWorkout({exercise_type:type,start_time:start,duration:duration,distance:distance,distance_unit:'km',mean_heart_rate:s.avg_heart_rate,max_heart_rate:s.max_heart_rate,average_cadence:s.avg_cadence,average_power:s.avg_power,calories:s.total_calories});
  });
 }
 async function parseImportFile(file){
@@ -440,10 +457,10 @@ async function parseImportFile(file){
   if(!Array.isArray(arr))throw Error('Fant ingen øktliste i JSON-filen');
   return arr.map(normalizeWorkout);
  }
- if(name.endsWith('.gpx'))return parseGpx(text).map(normalizeWorkout);
+ if(name.endsWith('.gpx'))return parseGpx(text).map(normalizeWorkout);\n if(name.endsWith('.fit'))return parseFit(file);
  if(name.endsWith('.tcx'))return parseTcx(text).map(normalizeWorkout);
  if(name.endsWith('.csv'))return csvRows(text).map(normalizeWorkout);
- throw Error('Filtypen støttes ikke. Velg Samsung Health ZIP/CSV/JSON eller GPX/TCX.');
+ throw Error('Filtypen støttes ikke. Velg Samsung Health ZIP/CSV/JSON eller Garmin FIT/TCX/GPX.');
 }
 
 $('file').onchange=async e=>{
