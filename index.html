@@ -434,7 +434,7 @@ async function parseFit(file){
   const start=s.start_time||activity.timestamp||null;
   const duration=Number(s.total_timer_time||s.total_elapsed_time||0);
   const distance=Number(s.total_distance||0);
-  return normalizeWorkout({exercise_type:type,start_time:start,duration:duration,distance:distance,distance_unit:'km',mean_heart_rate:s.avg_heart_rate,max_heart_rate:s.max_heart_rate,average_cadence:s.avg_cadence,average_power:s.avg_power,calories:s.total_calories});
+  return normalizeWorkout({exercise_type:type,start_time:start,duration:duration*60000,distance:distance,distance_unit:'km',mean_heart_rate:s.avg_heart_rate,max_heart_rate:s.max_heart_rate,average_cadence:s.avg_cadence,average_power:s.avg_power,calories:s.total_calories});
  });
 }
 async function parseImportFile(file){
