@@ -465,7 +465,8 @@ async function parseImportFile(file){
   if(!Array.isArray(arr))throw Error('Fant ingen øktliste i JSON-filen');
   return arr.map(normalizeWorkout);
  }
- if(name.endsWith('.gpx'))return parseGpx(text).map(normalizeWorkout);\n if(name.endsWith('.fit'))return parseFit(file);
+ if(name.endsWith('.gpx'))return parseGpx(text).map(normalizeWorkout);
+ if(name.endsWith('.fit'))return parseFit(file);
  if(name.endsWith('.tcx'))return parseTcx(text).map(normalizeWorkout);
  if(name.endsWith('.csv'))return csvRows(text).map(normalizeWorkout);
  throw Error('Filtypen støttes ikke. Velg Samsung Health ZIP/CSV/JSON eller Garmin FIT/TCX/GPX.');
