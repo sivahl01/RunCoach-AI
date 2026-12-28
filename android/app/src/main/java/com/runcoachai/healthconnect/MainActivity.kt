@@ -6,7 +6,9 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import androidx.activity.ComponentActivity
-import androidx.activity.result.contract.ActivityResultContract
+import androidx.credentials.CredentialManager
+import androidx.credentials.CustomCredential
+import androidx.credentials.GetCredentialRequest
 import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.PermissionController
 import androidx.health.connect.client.permission.HealthPermission
@@ -22,6 +24,10 @@ import androidx.health.connect.client.records.Vo2MaxRecord
 import androidx.health.connect.client.request.ReadRecordsRequest
 import androidx.health.connect.client.time.TimeRangeFilter
 import androidx.lifecycle.lifecycleScope
+import com.google.android.libraries.identity.googleid.GetGoogleIdOption
+import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.GoogleAuthProvider
 import java.time.Instant
 import java.time.temporal.ChronoUnit
 import kotlinx.coroutines.launch
@@ -29,6 +35,8 @@ import kotlinx.coroutines.launch
 class MainActivity : ComponentActivity() {
     private lateinit var status: TextView
     private lateinit var details: TextView
+    private lateinit var authStatus: TextView
+    private lateinit var auth: FirebaseAuth
     private var healthClient: HealthConnectClient? = null
 
     private val requestedPermissions = setOf(
@@ -55,10 +63,25 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        auth = FirebaseAuth.getInstance()
 
         val title = TextView(this).apply {
-            text = "RunCoach AI · Samsung / Health Connect"
-            textSize = 22f
+            text = "RunCoach AI"
+            textSize = 26f
+        }
+        authStatus = TextView(this).apply {
+            textSize = 15f
+        }
+        val loginButton = Button(this).apply {
+            text = "Logg inn med Google"
+            setOnClickListener { signInWithGoogle() }
+        }
+        val logoutButton = Button(this).apply {
+            text = "Logg ut"
+            setOnClickListener {
+                auth.signOut()
+                updateAuthStatus()
+            }
         }
         status = TextView(this).apply {
             text = "Klar til å kontrollere Health Connect."
@@ -81,12 +104,65 @@ class MainActivity : ComponentActivity() {
             orientation = LinearLayout.VERTICAL
             setPadding(32, 48, 32, 32)
             addView(title)
+            addView(authStatus)
+            addView(loginButton)
+            addView(logoutButton)
             addView(status)
             addView(connectButton)
             addView(refreshButton)
             addView(details)
         }
         setContentView(ScrollView(this).apply { addView(content) })
+        updateAuthStatus()
+    }
+
+    private fun updateAuthStatus() {
+        val user = auth.currentUser
+        authStatus.text = if (user == null) {
+            "Ikke innlogget. Logg inn før treningsdata senere synkroniseres."
+        } else {
+            "Innlogget: ${user.email ?: user.uid}"
+        }
+    }
+
+    private fun signInWithGoogle() {
+        lifecycleScope.launch {
+            try {
+                val googleIdOption = GetGoogleIdOption.Builder()
+                    .setServerClientId(getString(R.string.default_web_client_id))
+                    .setFilterByAuthorizedAccounts(false)
+                    .setAutoSelectEnabled(false)
+                    .build()
+                val request = GetCredentialRequest.Builder()
+                    .addCredentialOption(googleIdOption)
+                    .build()
+                val result = CredentialManager.create(this@MainActivity)
+                    .getCredential(this@MainActivity, request)
+                val credential = result.credential
+
+                if (credential is CustomCredential &&
+                    credential.type == GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL
+                ) {
+                    val googleCredential = GoogleIdTokenCredential.createFrom(credential.data)
+                    val firebaseCredential = GoogleAuthProvider.getCredential(
+                        googleCredential.idToken,
+                        null
+                    )
+                    auth.signInWithCredential(firebaseCredential)
+                        .addOnCompleteListener(this@MainActivity) { task ->
+                            if (task.isSuccessful) {
+                                updateAuthStatus()
+                            } else {
+                                authStatus.text = "Firebase-innlogging feilet: ${task.exception?.localizedMessage}"
+                            }
+                        }
+                } else {
+                    authStatus.text = "Google ga en innloggingstype appen ikke støtter."
+                }
+            } catch (error: Exception) {
+                authStatus.text = "Google-innlogging feilet: ${error.localizedMessage}"
+            }
+        }
     }
 
     private fun connectHealthConnect() {
@@ -95,7 +171,7 @@ class MainActivity : ComponentActivity() {
             "com.google.android.apps.healthdata"
         )
         if (sdkStatus != HealthConnectClient.SDK_AVAILABLE) {
-            status.text = "Health Connect er ikke tilgjengelig ennå. Installer eller oppdater Health Connect på Motorola, og prøv igjen."
+            status.text = "Health Connect er ikke tilgjengelig ennå. Installer eller oppdater Health Connect, og prøv igjen."
             return
         }
 
@@ -142,7 +218,7 @@ class MainActivity : ComponentActivity() {
                 val sessions = response.records.sortedByDescending { it.startTime }
                 status.text = "Health Connect fungerer. Fant ${sessions.size} treningsøkter siste 90 dager."
                 details.text = if (sessions.isEmpty()) {
-                    "Ingen treningsøkter funnet. Kontroller at Samsung Health er installert på Motorola, at klokken er synkronisert, og at Samsung Health deler treningsdata med Health Connect."
+                    "Ingen treningsøkter funnet. Kontroller at datakilden deler treningsdata med Health Connect."
                 } else {
                     sessions.joinToString(separator = "\n\n") { session ->
                         val date = session.startTime.toString().take(16).replace("T", " ")
