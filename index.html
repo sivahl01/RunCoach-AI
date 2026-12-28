@@ -442,12 +442,19 @@ async function parseImportFile(file){
  if(name.endsWith('.zip')){
   const JSZip=(await import('https://cdn.jsdelivr.net/npm/jszip@3.10.1/+esm')).default;
   const zip=await JSZip.loadAsync(file);let all=[];
-  const files=Object.values(zip.files).filter(f=>!f.dir&&/\\.csv$/i.test(f.name)&&/com\\.samsung\\.(shealth|health)\\.exercise\\./i.test(f.name));
-  if(!files.length)throw Error('Fant ingen Samsung Health treningsfil. ZIP-en må inneholde en fil som heter com.samsung.shealth.exercise…csv eller com.samsung.health.exercise…csv.');
-  for(const z of files){
+  const samsungFiles=Object.values(zip.files).filter(f=>!f.dir&&/\\.csv$/i.test(f.name)&&/com\\.samsung\\.(shealth|health)\\.exercise\\./i.test(f.name));
+  for(const z of samsungFiles){
    const rows=csvRows(await z.async('text'));
    all.push(...rows.map(normalizeWorkout));
   }
+  const garminFiles=Object.values(zip.files).filter(f=>!f.dir&&/\\.(fit|tcx|gpx)$/i.test(f.name));
+  for(const z of garminFiles){
+   const blob=new File([await z.async('arraybuffer')],z.name);
+   if(/\\.fit$/i.test(z.name))all.push(...await parseFit(blob));
+   else if(/\\.tcx$/i.test(z.name))all.push(...parseTcx(await blob.text()).map(normalizeWorkout));
+   else all.push(...parseGpx(await blob.text()).map(normalizeWorkout));
+  }
+  if(!all.length)throw Error('Fant ingen støttede treningsfiler. ZIP-en må inneholde Garmin FIT/TCX/GPX eller Samsung Health trenings-CSV.');
   return all;
  }
  const text=await file.text();
