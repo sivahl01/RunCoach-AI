@@ -110,6 +110,7 @@ body{background:var(--bg);font-size:14px}header{padding:17px max(16px,calc((100%
    <div><label for="currentSeconds">Tid · sekunder</label><input id="currentSeconds" type="number" min="0" max="59" value="0"></div>
    <div><label for="planDays">Dager du kan løpe</label><div class="small">Velg dager som ikke kolliderer med fotball eller annen hard trening.</div></div>
   </div>
+  <div class="label" style="margin-top:12px">Dager du kan løpe</div>
   <div class="day-picks">
    <label><input type="checkbox" name="runDay" value="Mandag"> Mandag</label>
    <label><input type="checkbox" name="runDay" value="Tirsdag" checked> Tirsdag</label>
@@ -118,6 +119,17 @@ body{background:var(--bg);font-size:14px}header{padding:17px max(16px,calc((100%
    <label><input type="checkbox" name="runDay" value="Fredag"> Fredag</label>
    <label><input type="checkbox" name="runDay" value="Lørdag" checked> Lørdag</label>
    <label><input type="checkbox" name="runDay" value="Søndag"> Søndag</label>
+  </div>
+  <div class="label" style="margin-top:14px">Dager jeg har fotballtrening</div>
+  <div class="small">Velg alle faste fotballdager. Planleggeren legger ikke løpeøkter på disse dagene.</div>
+  <div class="day-picks">
+   <label><input type="checkbox" name="footballDay" value="Mandag"> Mandag</label>
+   <label><input type="checkbox" name="footballDay" value="Tirsdag"> Tirsdag</label>
+   <label><input type="checkbox" name="footballDay" value="Onsdag"> Onsdag</label>
+   <label><input type="checkbox" name="footballDay" value="Torsdag"> Torsdag</label>
+   <label><input type="checkbox" name="footballDay" value="Fredag"> Fredag</label>
+   <label><input type="checkbox" name="footballDay" value="Lørdag"> Lørdag</label>
+   <label><input type="checkbox" name="footballDay" value="Søndag"> Søndag</label>
   </div>
   <div class="actions"><button type="submit">Lag treningsforslag</button><button type="button" class="secondary" id="clearGoal">Nullstill</button></div>
  </form>
@@ -460,9 +472,11 @@ function buildGoalPlan(e){
  const currentDistance=Number($('currentDistance').value),currentTime=Number($('currentMinutes').value)*60+Number($('currentSeconds').value||0);
  const count=Number($('goalDays').value),weekDays=['Mandag','Tirsdag','Onsdag','Torsdag','Fredag','Lørdag','Søndag'];
  const selected=[...document.querySelectorAll('input[name="runDay"]:checked')].map(x=>x.value);
+ const footballDays=[...document.querySelectorAll('input[name="footballDay"]:checked')].map(x=>x.value);
+ const availableRunDays=selected.filter(d=>!footballDays.includes(d));
  if(!Number.isFinite(distance)||distance<=0||!Number.isFinite(target)||target<=0){$('goalSummary').textContent='Skriv inn en gyldig måldistanse og måltid.';return}
- if(selected.length<count){$('goalSummary').textContent='Velg minst '+count+' løpedager.';return}
- const chosen=weekDays.filter(d=>selected.includes(d)).slice(0,count);
+ if(availableRunDays.length<count){$('goalSummary').textContent='Velg minst '+count+' løpedager som ikke er fotballdager. Fjern eventuelt fotballdager fra løpedagene.';return}
+ const chosen=weekDays.filter(d=>availableRunDays.includes(d)).slice(0,count);
  const templates=count===2?[
   ['Rolig løpetur','20–30 min i lett pratetempo. Du skal kunne snakke uanstrengt.'],
   ['Litt lengre rolig tur','30–40 min rolig. Hold igjen og kort ned hvis du er sliten.']
@@ -477,9 +491,9 @@ function buildGoalPlan(e){
   ['Rolig langtur','30–45 min i pratetempo. Ikke øk varigheten hvis totalbelastningen er høy.']
  ];
  const runSessions=chosen.map((day,i)=>({day,title:templates[i][0],desc:templates[i][1],run:true}));
- const plan=weekDays.map(day=>runSessions.find(x=>x.day===day)||{day,title:'Hvile / restitusjon',desc:'Ingen planlagt løpeøkt. Prioriter søvn og vanlig hverdagsaktivitet. Hvis du har fotball eller annen trening, teller den som belastning.',run:false});
+ const plan=weekDays.map(day=>runSessions.find(x=>x.day===day)||(footballDays.includes(day)?{day,title:'Fotballtrening',desc:'Fotball er dagens treningsøkt og teller som belastning. Ingen ekstra løpeøkt er planlagt.',run:false,football:true}:{day,title:'Hvile / restitusjon',desc:'Ingen planlagt løpeøkt. Prioriter søvn og vanlig hverdagsaktivitet.',run:false}));
  const recent=currentDistance>0&&currentTime>0?formatClock(currentTime)+' på '+currentDistance.toFixed(1)+' km':'ikke oppgitt';
- const saved={distance,target,count,days:chosen,currentDistance,currentTime};
+ const saved={distance,target,count,days:chosen,runDays:selected,footballDays,currentDistance,currentTime};
  try{localStorage.setItem(goalKey,JSON.stringify(saved))}catch{}
  const targetPaceText=formatClock(target/distance);
  $('goalSummary').textContent='Mål: '+distance.toFixed(1)+' km på '+formatClock(target)+' · gjennomsnittsfart ved målet '+targetPaceText+' min/km. Siste resultat: '+recent+'.';
@@ -504,7 +518,7 @@ $('planOutput').addEventListener('click',e=>{
 });
 $('goalForm').addEventListener('submit',buildGoalPlan);
 $('clearGoal').onclick=()=>{localStorage.removeItem(goalKey);$('goalForm').reset();$('goalDays').value='3';$('goalSummary').textContent='Fyll inn målet ditt for å lage en ukeplan.';$('planOutput').innerHTML='<div class="empty">Ukeplanen vises her.</div>'};
-try{const g=JSON.parse(localStorage.getItem(goalKey)||'null');if(g){$('goalDistance').value=g.distance;$('goalMinutes').value=Math.floor(g.target/60);$('goalSeconds').value=g.target%60;$('goalDays').value=g.count;$('currentDistance').value=g.currentDistance||'';$('currentMinutes').value=g.currentTime?Math.floor(g.currentTime/60):'';$('currentSeconds').value=g.currentTime?g.currentTime%60:0;document.querySelectorAll('input[name="runDay"]').forEach(x=>x.checked=g.days.includes(x.value));$('goalForm').requestSubmit()}}catch(err){console.warn('Kunne ikke hente lagret mål',err)}
+try{const g=JSON.parse(localStorage.getItem(goalKey)||'null');if(g){$('goalDistance').value=g.distance;$('goalMinutes').value=Math.floor(g.target/60);$('goalSeconds').value=g.target%60;$('goalDays').value=g.count;$('currentDistance').value=g.currentDistance||'';$('currentMinutes').value=g.currentTime?Math.floor(g.currentTime/60):'';$('currentSeconds').value=g.currentTime?g.currentTime%60:0;document.querySelectorAll('input[name="runDay"]').forEach(x=>x.checked=(g.runDays||g.days||[]).includes(x.value));document.querySelectorAll('input[name="footballDay"]').forEach(x=>x.checked=(g.footballDays||[]).includes(x.value));$('goalForm').requestSubmit()}}catch(err){console.warn('Kunne ikke hente lagret mål',err)}
 function showPage(name){document.querySelectorAll('.app-page').forEach(p=>p.classList.toggle('active',p.dataset.page===name));document.querySelectorAll('[data-go]').forEach(b=>b.classList.toggle('active',b.dataset.go===name));window.scrollTo({top:0,behavior:'instant'});}
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.go)));
 render();
