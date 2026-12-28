@@ -26,6 +26,7 @@ jobs:
           import json
           import os
           import sys
+          from datetime import date, timedelta
           import requests
           import firebase_admin
           from firebase_admin import credentials, firestore
@@ -100,6 +101,38 @@ jobs:
               firebase_admin.initialize_app(cred, {"projectId": service_account_info.get("project_id")})
           db = firestore.client()
           collection = db.collection("users").document(user_uid).collection("sessions")
+
+          # Garmin's daily maxmet endpoint provides the VO2 max history.
+          vo2_start = date.today() - timedelta(days=365)
+          vo2_end = date.today()
+          vo2_response = requests.get(
+              base + f"/metrics-service/metrics/maxmet/daily/{vo2_start.isoformat()}/{vo2_end.isoformat()}",
+              headers=headers,
+              timeout=45,
+          )
+          vo2_history = []
+          if vo2_response.status_code == 204:
+              pass
+          elif vo2_response.ok:
+              payload = vo2_response.json()
+              if isinstance(payload, list):
+                  for entry in payload:
+                      generic = entry.get("generic") or {}
+                      value = generic.get("vo2MaxPreciseValue") or generic.get("vo2MaxValue")
+                      if value is not None and generic.get("calendarDate"):
+                          vo2_history.append({
+                              "date": str(generic["calendarDate"])[:10],
+                              "value": float(value),
+                              "source": "garmin",
+                          })
+          else:
+              print(f"Garmin VO2 max history unavailable: HTTP {vo2_response.status_code}.")
+          collection.document("_garmin_metrics").set({
+              "id": "_garmin_metrics",
+              "type": "__meta__",
+              "vo2History": vo2_history,
+              "updatedDate": vo2_end.isoformat(),
+          }, merge=True)
 
           def first_value(item, *keys):
               for key in keys:
@@ -184,5 +217,6 @@ jobs:
           print(f"Activities received: {len(all_activities)}")
           print(f"Activities written to Firestore: {written}")
           print(f"Activities skipped: {skipped}")
+          print(f"Garmin VO2 max readings stored: {len(vo2_history)}")
           print("Existing Firestore activities were not deleted.")
           PY
