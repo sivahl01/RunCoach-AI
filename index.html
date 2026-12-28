@@ -15,16 +15,28 @@
 *{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#0b1220,#101b2d 65%,#0b1220);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif}header{padding:26px max(20px,calc((100% - 1100px)/2));border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:16px}h1{font-size:25px;margin:0;letter-spacing:-.7px}h1 span{color:var(--green)}.sub{color:var(--muted);font-size:13px;margin-top:4px}.wrap{max-width:1100px;margin:auto;padding:24px 20px 60px}.top{display:flex;justify-content:space-between;align-items:end;gap:12px;margin-bottom:20px}.date{color:var(--muted);font-size:13px}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:13px}.card{background:linear-gradient(150deg,var(--panel),#101a2a);border:1px solid var(--line);border-radius:16px;padding:18px;min-width:0}.metric{font-size:29px;font-weight:750;letter-spacing:-1px;margin:8px 0 2px}.muted,.label{color:var(--muted)}.label{font-size:12px;text-transform:uppercase;letter-spacing:.8px}.unit{font-size:13px;color:var(--muted);font-weight:500}.section{margin-top:24px}.section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;gap:12px}h2{font-size:18px;margin:0}button,.button{border:0;border-radius:10px;background:var(--green);color:#082016;font-weight:700;padding:10px 14px;cursor:pointer;font-size:13px}button.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}button:hover{filter:brightness(1.08)}.two{display:grid;grid-template-columns:1.15fr .85fr;gap:14px}.workout{display:flex;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}.workout:last-child{border:0}.tag{font-size:11px;color:var(--green);background:#18392f;padding:5px 8px;border-radius:20px;white-space:nowrap}.empty{color:var(--muted);padding:18px 0;font-size:14px}input,select{width:100%;background:#0c1625;border:1px solid var(--line);border-radius:9px;padding:10px;color:var(--text);font:inherit}label{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.advice{border-left:3px solid var(--green);padding:4px 0 4px 13px;line-height:1.55}.small{font-size:12px;color:var(--muted);line-height:1.5}.bar{height:8px;background:#24334a;border-radius:10px;overflow:hidden;margin-top:9px}.bar i{display:block;height:100%;background:var(--green);border-radius:10px}.chart{display:flex;align-items:end;gap:9px;height:130px;padding-top:14px}.colbar{flex:1;display:flex;flex-direction:column;justify-content:end;align-items:center;height:100%;gap:7px}.colbar i{width:100%;max-width:42px;background:linear-gradient(var(--blue),#3b78ad);border-radius:6px 6px 2px 2px;min-height:3px}.colbar span{font-size:10px;color:var(--muted)}.hidden{display:none}.notice{padding:10px 12px;border:1px solid #5c4930;background:#2a2117;color:#f2c58d;border-radius:10px;font-size:12px;margin-top:12px}.detail-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.detail-value{font-size:22px;font-weight:700;margin-top:5px}.trend-chart{display:flex;align-items:end;gap:7px;height:115px;padding:12px 0 0}.trend-bar{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:end;height:100%;gap:5px}.trend-bar i{display:block;width:100%;max-width:32px;min-height:2px;border-radius:5px 5px 1px 1px;background:linear-gradient(#79b8ff,#3b78ad)}.trend-bar span{font-size:9px;color:var(--muted)}.authbox{margin-bottom:18px}.authrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}.authstatus{margin-top:10px;color:var(--muted);font-size:12px}.authbuttons{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 @media(max-width:760px){.grid{grid-template-columns:repeat(2,1fr)}.detail-grid{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}header{padding:20px}.top{align-items:start;flex-direction:column}.metric{font-size:25px}}
 @media(max-width:380px){.formgrid{grid-template-columns:1fr}}
+
+.app-nav{position:sticky;top:0;z-index:20;background:rgba(11,18,32,.96);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);padding:10px max(20px,calc((100% - 1100px)/2))}
+.nav-toggle{display:none}.nav-panel{max-width:1100px;margin:auto;display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.nav-group{background:#111d2d;border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:5px}
+.nav-heading{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--green);font-weight:800;padding:2px 7px 5px}
+.nav-group a{color:var(--text);text-decoration:none;font-size:12px;padding:7px;border-radius:7px}
+.nav-group a:hover,.nav-group a:focus{background:#20334a;outline:none}
+html{scroll-behavior:smooth;scroll-padding-top:150px}
+#dashboard,#overview,#weekly,#analysis,#progress,#workout-detail,#recent,#formCard,#planning,#account{scroll-margin-top:150px}
+@media(max-width:760px){.app-nav{padding:8px 14px}.nav-toggle{display:block;width:100%;text-align:left}.nav-panel{display:none;grid-template-columns:1fr 1fr;margin-top:8px}.nav-panel.open{display:grid}.nav-group{padding:8px}.nav-group a{font-size:12px;padding:8px}.app-nav{position:sticky}}
+@media(max-width:420px){.nav-panel{grid-template-columns:1fr 1fr}.nav-heading{font-size:9px}}
 </style>
 </head>
 <body>
-<header><div><h1>RunCoach <span>AI</span></h1><div class="sub">Treningsoversikt · analyse · progresjon</div></div><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><button id="installAppBtn" class="secondary" type="button" hidden>Installer app</button><div class="tag">BETA · GRATIS</div></div></header>
+<header><div class="brand"><h1>RunCoach <span>AI</span></h1><div class="sub">Treningsoversikt · analyse · progresjon</div></div><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><button id="installAppBtn" class="secondary" type="button" hidden>Installer app</button><div class="tag">BETA · GRATIS</div></div></header>
+<nav class="app-nav" aria-label="Hovedmeny"><button type="button" class="nav-toggle secondary" id="menuToggle" aria-expanded="false">☰ Meny</button><div class="nav-panel" id="navPanel"><div class="nav-group"><div class="nav-heading">Oversikt</div><a href="#dashboard">Dashbord</a><a href="#overview">Nøkkeltall</a><a href="#weekly">Ukentlig aktivitet</a></div><div class="nav-group"><div class="nav-heading">Analyse</div><a href="#analysis">Treningsanalyse</a><a href="#progress">Utvikling over tid</a><a href="#workout-detail">Detaljert øktanalyse</a></div><div class="nav-group"><div class="nav-heading">Trening</div><a href="#recent">Siste økter</a><a href="#formCard">Registrer / importer økt</a><a href="#planning">Planleggingsprinsipper</a></div><div class="nav-group"><div class="nav-heading">Konto</div><a href="#account">Innlogging og synk</a></div></div></nav>
 <main class="wrap">
 <section class="card" style="margin-bottom:18px;border-color:#39765d">
  <div class="section-head"><h2>RunCoach AI i nettleseren</h2><span class="tag">Android · Ingen installasjon</span></div>
  <p class="small">Importer treningsøkter eksportert fra Samsung Health direkte her. Dataene behandles i nettleseren og kan lagres på kontoen din når du er logget inn.</p>
 </section>
-<section class="card authbox">
+<section class="card authbox" id="account">
  <div class="section-head"><h2>Privat konto og synkronisering</h2><span class="tag" id="authState">Ikke logget inn</span></div>
  <div class="authrow">
   <div><label for="authEmail">E-post</label><input id="authEmail" type="email" autocomplete="username" placeholder="E-postadressen din"></div>
@@ -33,18 +45,18 @@
  <div class="authbuttons"><button type="button" id="registerBtn">Opprett konto</button><button type="button" class="secondary" id="loginBtn">Logg inn</button><button type="button" class="secondary" id="googleLoginBtn">Fortsett med Google</button><button type="button" class="secondary hidden" id="logoutBtn">Logg ut</button></div>
  <div class="authstatus" id="authMessage">Logg inn for å lagre øktene dine privat i Firebase. Bruk aldri samme passord som på andre kontoer.</div>
 </section>
-<div class="top"><div><h2>Treningsdashbord</h2><div class="date" id="today"></div></div><button id="addTop">+ Registrer økt</button></div>
-<div class="grid">
+<div class="top" id="dashboard"><div><h2>Treningsdashbord</h2><div class="date" id="today"></div></div><button id="addTop">+ Registrer økt</button></div>
+<div class="grid" id="overview">
  <div class="card"><div class="label">Økter totalt</div><div class="metric" id="total">0</div><div class="small">Registrerte treningsøkter</div></div>
  <div class="card"><div class="label">Distanse totalt</div><div class="metric" id="distance">0 <span class="unit">km</span></div><div class="small">Summen av løpeøktene</div></div>
  <div class="card"><div class="label">Tid totalt</div><div class="metric" id="hours">0 <span class="unit">timer</span></div><div class="small">Alle registrerte økter</div></div>
  <div class="card"><div class="label">Siste 7 dager</div><div class="metric" id="week">0</div><div class="small">Økter denne uken</div></div>
 </div>
 <div class="section two">
- <section class="card"><div class="section-head"><h2>Ukentlig aktivitet</h2><span class="small">Siste 7 dager</span></div><div class="chart" id="chart"></div></section>
+ <section class="card" id="weekly"><div class="section-head"><h2>Ukentlig aktivitet</h2><span class="small">Siste 7 dager</span></div><div class="chart" id="chart"></div></section>
  <section class="card"><div class="section-head"><h2>Coachens vurdering</h2><span class="tag">Regelbasert</span></div><div id="advice" class="advice">Legg inn noen treningsøkter for å få en vurdering av treningsmengden.</div><p class="small" style="margin-top:14px">Forslagene er veiledende og basert på øktene du registrerer. De erstatter ikke trener eller medisinsk vurdering.</p></section>
 </div>
-<div class="section card">
+<div class="section card" id="analysis">
  <div class="section-head"><h2>Automatisk treningsanalyse</h2><span class="tag">Oppdateres ved synk</span></div>
  <div class="grid">
   <div><div class="label">Løpedistanse · 7 dager</div><div class="metric" id="analysisDistance">0 km</div></div>
@@ -55,17 +67,17 @@
  <p class="advice" id="analysisText">Legg inn eller synkroniser løpeøkter for å få en analyse.</p>
  <p class="small">Analysen oppsummerer registrerte data. Den er ikke en medisinsk vurdering eller en erstatning for trener.</p>
 </div>
-<div class="section card">
+<div class="section card" id="progress">
 <div class="section-head"><h2>Utvikling over tid</h2><span class="small">Siste 10 løpeøkter</span></div>
 <div class="two"><div><div class="label">Tempo · min/km</div><div class="trend-chart" id="paceTrend"></div></div><div><div class="label">Snittpuls · bpm</div><div class="trend-chart" id="hrTrend"></div></div></div>
 <div class="small">Diagrammene viser registrerte økter i dato-rekkefølge. Sammenlign økter med omtrent like forhold og intensitet.</div>
 </div>
-<div class="section card"><div class="section-head"><h2>Detaljert øktanalyse</h2><span class="tag">Importerte målinger</span></div>
+<div class="section card" id="workout-detail"><div class="section-head"><h2>Detaljert øktanalyse</h2><span class="tag">Importerte målinger</span></div>
 <label for="workoutSelect">Velg økt</label><select id="workoutSelect"><option value="">Ingen økter ennå</option></select>
 <div class="detail-grid" id="workoutMetrics"></div><p class="small" id="workoutNotes">Velg en importert økt for å se tilgjengelige målinger.</p></div>
 
 <div class="section two">
- <section class="card"><div class="section-head"><h2>Siste økter</h2><button class="secondary" id="export">Eksporter data</button></div><div id="list" class="empty">Ingen økter registrert ennå.</div></section>
+ <section class="card" id="recent"><div class="section-head"><h2>Siste økter</h2><button class="secondary" id="export">Eksporter data</button></div><div id="list" class="empty">Ingen økter registrert ennå.</div></section>
  <section class="card" id="formCard"><div class="section-head"><h2>Registrer treningsøkt</h2></div>
  <form id="form">
  <div class="formgrid"><div><label for="kind">Type</label><select id="kind"><option>Løping</option><option>Fotball</option><option>Styrke</option><option>Sykling</option><option>Annet</option></select></div><div><label for="date">Dato</label><input id="dateInput" type="date" required></div></div>
@@ -76,7 +88,7 @@
  </form><div class="notice">Slik importerer du: Eksporter treningsdata fra Samsung Health. Velg ZIP-filen her, eller pakk den ut og velg trenings-CSV-filen. Nettleseren kan ikke hente Health Connect-data direkte.</div>
  </section>
 </div>
-<div class="section card"><div class="section-head"><h2>Planleggingsprinsipper</h2></div><div class="small">En god uke balanserer rolige økter, eventuelle kvalitetsøkter, restitusjon og annen idrett. Ikke legg harde løpeøkter tett på krevende fotballøkter. Øk belastningen gradvis, og ta hensyn til smerter, sykdom og søvn.</div></div>
+<div class="section card" id="planning"><div class="section-head"><h2>Planleggingsprinsipper</h2></div><div class="small">En god uke balanserer rolige økter, eventuelle kvalitetsøkter, restitusjon og annen idrett. Ikke legg harde løpeøkter tett på krevende fotballøkter. Øk belastningen gradvis, og ta hensyn til smerter, sykdom og søvn.</div></div>
 </main>
 
 <script type="module">
