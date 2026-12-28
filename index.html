@@ -74,6 +74,7 @@ let sessions;
 let currentUser=null;
 let cloudBusy=false;
 let syncCloud=async()=>{};
+let deleteCloudSession=async()=>{};
 function load(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch{return []}}
 sessions=load();
 function save(){
@@ -113,6 +114,9 @@ if(firebaseModulesReady){
   // Upsert only: never delete cloud sessions here, because Garmin imports
   // may have been added by the scheduled GitHub workflow.
   for(const s of sessions){await setDoc(doc(db,"users",currentUser.uid,"sessions",String(s.id)),s)}
+ };
+ deleteCloudSession=async function(id){
+  if(currentUser)await deleteDoc(doc(db,"users",currentUser.uid,"sessions",String(id)));
  }
  async function loadCloud(){
   if(!currentUser)return;
@@ -179,7 +183,12 @@ function render(){
  const week=sessions.filter(s=>new Date(s.date+'T12:00:00')>=since);
  $('total').textContent=sessions.length;$('distance').innerHTML=runs.reduce((a,s)=>a+s.km,0).toFixed(1)+' <span class="unit">km</span>';$('hours').innerHTML=(sessions.reduce((a,s)=>a+s.mins,0)/60).toFixed(1)+' <span class="unit">timer</span>';$('week').textContent=week.length;
  $('list').innerHTML=sessions.length?sessions.slice(0,8).map(s=>'<div class="workout"><div><strong>'+esc(s.type)+'</strong><div class="small">'+esc(s.date)+' · '+s.mins+' min'+(s.km?' · '+s.km.toFixed(2)+' km':'')+(s.hr?' · '+s.hr+' bpm':'')+'</div>'+(s.notes?'<div class="small">'+esc(s.notes)+'</div>':'')+'</div><button class="secondary" data-del="'+s.id+'" aria-label="Slett økt">Slett</button></div>').join(''):'Ingen økter registrert ennå.';
- document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{sessions=sessions.filter(s=>s.id!==Number(b.dataset.del));save()});
+ document.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{
+  const id=b.dataset.del;
+  sessions=sessions.filter(s=>String(s.id)!==id);
+  save();
+  try{await deleteCloudSession(id)}catch(err){showAuthError(err)}
+ });
  const days=Array.from({length:7},(_,i)=>{let d=new Date();d.setDate(d.getDate()-6+i);return d});const vals=days.map(d=>sessions.filter(s=>s.date===iso(d)).reduce((a,s)=>a+s.mins,0));const max=Math.max(30,...vals);
  $('chart').innerHTML=days.map((d,i)=>'<div class="colbar"><i style="height:'+Math.max(3,vals[i]/max*100)+'%"></i><span>'+['S','M','T','O','T','F','L'][d.getDay()]+'</span></div>').join('');
  const recent=week.length;const hard=week.filter(s=>(s.rpe||0)>=7).length;let msg='Registrer flere økter, så kan jeg oppsummere treningsuka di.';if(recent){msg='Du har registrert '+recent+' økter de siste sju dagene. ';if(hard>=3)msg+='Flere økter er merket som harde. Prioriter restitusjon og unngå å stable flere harde dager. ';else msg+='Hold de rolige øktene rolige, og legg inn restitusjon mellom krevende økter. ';if(week.some(s=>s.type==='Fotball'))msg+='Fotball teller også som belastning når du planlegger løpingen.'} $('advice').textContent=msg;
