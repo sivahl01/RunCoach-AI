@@ -21,7 +21,7 @@
   <div><label for="authEmail">E-post</label><input id="authEmail" type="email" autocomplete="username" placeholder="E-postadressen din"></div>
   <div><label for="authPassword">Passord</label><input id="authPassword" type="password" autocomplete="current-password" placeholder="Minst 6 tegn"></div>
  </div>
- <div class="authbuttons"><button type="button" id="registerBtn">Opprett konto</button><button type="button" class="secondary" id="loginBtn">Logg inn</button><button type="button" class="secondary" id="googleLoginBtn">Fortsett med Google</button><button type="button" class="secondary hidden" id="logoutBtn">Logg ut</button></div>
+ <div class="authbuttons"><button type="button" id="registerBtn">Opprett konto</button><button type="button" class="secondary" id="loginBtn">Logg inn</button><button type="button" class="secondary" id="googleLoginBtn">Fortsett med Google</button><button type="button" class="secondary hidden" id="garminSyncBtn">Synk Garmin nå</button><button type="button" class="secondary hidden" id="logoutBtn">Logg ut</button></div>
  <div class="authstatus" id="authMessage">Logg inn for å lagre øktene dine privat i Firebase. Bruk aldri samme passord som på andre kontoer.</div>
 </section>
 <div class="top"><div><h2>Treningsdashbord</h2><div class="date" id="today"></div></div><button id="addTop">+ Registrer økt</button></div>
@@ -171,8 +171,13 @@ if(firebaseModulesReady){
   catch(err){showAuthError(err)}
  };
  $("logoutBtn").onclick=()=>signOut(auth).catch(showAuthError);
+ $("garminSyncBtn").onclick=()=>{
+  $("authMessage").textContent="Åpner Garmin-synk i GitHub. Trykk Run workflow for å starte importen.";
+  window.open("https://github.com/sivahl01/RunCoach-AI/actions/workflows/garmin-check.yml","_blank","noopener");
+ };
  onAuthStateChanged(auth,async user=>{
   currentUser=user;
+  $("garminSyncBtn").classList.toggle("hidden",!user);
   $("authState").textContent=user?"Innlogget":"Ikke logget inn";
   $("logoutBtn").classList.toggle("hidden",!user);
   $("loginBtn").classList.toggle("hidden",!!user);
