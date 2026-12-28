@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "585812818218",
+    "project_id": "runcoach-ai-a8ef5",
+    "storage_bucket": "runcoach-ai-a8ef5.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:585812818218:android:085b2a0044cf6f0579c653",
+        "android_client_info": {
+          "package_name": "com.runcoachai.healthconnect"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "585812818218-ai82irll4gqpc9qeg1im4cfde6crlo29.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAzimght7n4SFl9KTtnDQMCtQBZvlHpsvw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "585812818218-ai82irll4gqpc9qeg1im4cfde6crlo29.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
